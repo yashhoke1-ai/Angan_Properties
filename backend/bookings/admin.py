@@ -1,3 +1,5 @@
 from django.contrib import admin
+from .models import RentalRequest, Favourite
 
-# Register your models here.
+admin.site.register(RentalRequest)
+admin.site.register(Favourite)

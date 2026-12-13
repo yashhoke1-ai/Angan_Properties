@@ -34,7 +34,8 @@ urlpatterns = [
     path('api/accounts/', include('accounts.urls')),
     path('api/properties/', include('properties.urls')),
     path('api/bookings/', include('bookings.urls')),
-]
+    path('api-auth/', include('rest_framework.urls')),
+ ]
 
 if settings.DEBUG:
     urlpatterns += static(
