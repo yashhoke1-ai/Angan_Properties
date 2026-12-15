@@ -245,6 +245,12 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
 
+ # Allow authentication cookies across Vercel and Render.
+    SESSION_COOKIE_SAMESITE = 'None'
+    CSRF_COOKIE_SAMESITE = 'None'
+
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
 # Django REST Framework
 
 REST_FRAMEWORK = {
