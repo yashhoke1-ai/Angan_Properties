@@ -3,6 +3,16 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import LocationPicker from '../components/LocationPicker';
+import {
+    ArrowLeft,
+    Save,
+    Trash2,
+    Upload,
+    MapPin,
+    LoaderCircle,
+} from 'lucide-react';
+
+import './EditProperty.css';
 
 function EditProperty() {
     const { id } = useParams();
@@ -239,308 +249,341 @@ function EditProperty() {
     };
 
     if (loading) {
-        return <p>Loading property...</p>;
+        return (
+            <div className="edit-property-loading">
+                <LoaderCircle size={25} />
+                <span>Loading property details...</span>
+            </div>
+        );
     }
 
     return (
-        <div
-            className="container"
-            style={{ padding: '40px 0', maxWidth: '700px' }}
-        >
-            <h1>Edit Property</h1>
+        <div className="edit-property-page">
+            <div className="edit-property-container">
 
-            <form onSubmit={handleSubmit}>
-
-                <label>Property Title</label>
-                <input
-                    name="title"
-                    value={formData.title}
-                    onChange={handleChange}
-                    required
-                />
-
-                <br /><br />
-
-                <label>Description</label>
-                <textarea
-                    name="description"
-                    value={formData.description}
-                    onChange={handleChange}
-                    required
-                />
-
-                <br /><br />
-
-                <label>Location</label>
-                <input
-                    name="location"
-                    value={formData.location}
-                    onChange={handleChange}
-                    required
-                />
-
-                <br /><br />
-
-                <label>Select Property Location on Map</label>
-
-                <LocationPicker
-                    latitude={formData.latitude}
-                    longitude={formData.longitude}
-                    onLocationSelect={handleLocationSelect}
-                />
-
-                <br /><br />
-
-                <label>Listing Purpose</label>
-                <select
-                    name="listing_type"
-                    value={formData.listing_type}
-                    onChange={handleChange}
+                <button
+                    type="button"
+                    className="edit-property-back"
+                    onClick={() => navigate('/customer-dashboard')}
                 >
-                    <option value="rent">For Rent</option>
-                    <option value="sale">For Sale</option>
-                </select>
-
-                <br /><br />
-
-                {formData.listing_type === 'rent' ? (
-                    <>
-                        <label>Monthly Rent (₹)</label>
-                        <input
-                            type="number"
-                            name="rent"
-                            value={formData.rent}
-                            onChange={handleChange}
-                            required
-                        />
-                    </>
-                ) : (
-                    <>
-                        <label>Sale Price (₹)</label>
-                        <input
-                            type="number"
-                            name="sale_price"
-                            value={formData.sale_price}
-                            onChange={handleChange}
-                            required
-                        />
-                    </>
-                )}
-
-                <br /><br />
-
-                <label>Property Type</label>
-                <select
-                    name="property_type"
-                    value={formData.property_type}
-                    onChange={handleChange}
-                >
-                    <option value="apartment">Apartment</option>
-                    <option value="house">House</option>
-                    <option value="room">Room</option>
-                    <option value="villa">Villa</option>
-                    <option value="pg">PG</option>
-                    <option value="plot">Plot</option>
-                    <option value="commercial">Commercial</option>
-                </select>
-
-                <br /><br />
-
-                {formData.property_type !== 'plot' && (
-                    <>
-                        <label>Bedrooms</label>
-                        <input
-                            type="number"
-                            name="bedrooms"
-                            value={formData.bedrooms}
-                            onChange={handleChange}
-                            required
-                        />
-
-                        <br /><br />
-
-                        <label>Bathrooms</label>
-                        <input
-                            type="number"
-                            name="bathrooms"
-                            value={formData.bathrooms}
-                            onChange={handleChange}
-                            required
-                        />
-
-                        <br /><br />
-                    </>
-                )}
-
-                <label>Area (sq. ft.)</label>
-                <input
-                    type="number"
-                    name="area_sqft"
-                    value={formData.area_sqft}
-                    onChange={handleChange}
-                    required
-                />
-
-                <br /><br />
-
-                <label>
-                    <input
-                        type="checkbox"
-                        name="is_available"
-                        checked={formData.is_available}
-                        onChange={handleChange}
-                    />
-                    {' '}Available for listing
-                </label>
-
-                <br /><br />
-
-                <hr />
-
-                <h3>Existing Property Images</h3>
-
-                {existingImages.length === 0 ? (
-                    <p>No images uploaded yet.</p>
-                ) : (
-                    <div
-                        style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-                            gap: '12px',
-                            margin: '15px 0 25px',
-                        }}
-                    >
-                        {existingImages.map((image) => (
-                            <div
-                                key={image.id}
-                                style={{
-                                    border: '1px solid #ddd',
-                                    borderRadius: '8px',
-                                    overflow: 'hidden',
-                                }}
-                            >
-                                <img
-                                    src={image.image}
-                                    decoding="async"
-                                    loading="lazy"
-                                    alt="Property"
-                                    style={{
-                                        width: '100%',
-                                        height: '120px',
-                                        objectFit: 'cover',
-                                        display: 'block',
-                                    }}
-                                />
-
-                                <button
-                                    type="button"
-                                    disabled={saving}
-                                    onClick={() =>
-                                        deleteExistingImage(image.id)
-                                    }
-                                    style={{
-                                        width: '100%',
-                                        padding: '7px',
-                                        background: '#dc3545',
-                                        color: 'white',
-                                        border: 'none',
-                                        cursor: 'pointer',
-                                    }}
-                                >
-                                    Delete Image
-                                </button>
-                            </div>
-                        ))}
-                    </div>
-                )}
-
-                <hr />
-
-                <h3>Add More Property Images</h3>
-
-                <input
-                    type="file"
-                    accept="image/*"
-                    multiple
-                    onChange={handleImageChange}
-                />
-
-                <p style={{ color: '#666', margin: '8px 0 15px' }}>
-                    Select multiple additional property photos.
-                </p>
-
-                {newImages.length > 0 && (
-                    <>
-                        <div
-                            style={{
-                                display: 'grid',
-                                gridTemplateColumns: 'repeat(auto-fill, minmax(130px, 1fr))',
-                                gap: '12px',
-                                marginBottom: '15px',
-                            }}
-                        >
-                            {newImages.map((image, index) => (
-                                <div
-                                    key={image.id}
-                                    style={{
-                                        border: '1px solid #ddd',
-                                        borderRadius: '8px',
-                                        overflow: 'hidden',
-                                    }}
-                                >
-                                    <img
-                                        src={image.preview}
-                                        alt={`New property image ${index + 1}`}
-                                        style={{
-                                            width: '100%',
-                                            height: '120px',
-                                            objectFit: 'cover',
-                                            display: 'block',
-                                        }}
-                                    />
-
-                                    <button
-                                        type="button"
-                                        disabled={saving}
-                                        onClick={() =>
-                                            removeNewImage(image.id)
-                                        }
-                                        style={{
-                                            width: '100%',
-                                            padding: '7px',
-                                            background: '#dc3545',
-                                            color: 'white',
-                                            border: 'none',
-                                            cursor: 'pointer',
-                                        }}
-                                    >
-                                        Remove
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-
-                        <p>
-                            {newImages.length} new image(s) selected
-                        </p>
-                    </>
-                )}
-
-                <br />
-
-                {error && (
-                    <p style={{ color: 'red', marginBottom: '15px' }}>
-                        {error}
-                    </p>
-                )}
-
-                <button type="submit" disabled={saving}>
-                    {saving ? 'Updating Property...' : 'Update Property'}
+                    <ArrowLeft size={17} />
+                    Back to Dashboard
                 </button>
 
-            </form>
+                <div className="edit-property-header">
+                    <span className="edit-property-eyebrow">
+                        YOUR PROPERTY
+                    </span>
+                    <h1>Edit Property</h1>
+                    <p>
+                        Update your property information, location,
+                        pricing and photographs.
+                    </p>
+                </div>
+
+                <form
+                    className="edit-property-card"
+                    onSubmit={handleSubmit}
+                >
+
+                    {/* PROPERTY INFORMATION */}
+                    <section className="edit-property-section">
+                        <div className="edit-property-section-heading">
+                            <h2>Property Information</h2>
+                            <p>Update the basic details of your property.</p>
+                        </div>
+
+                        <div className="edit-property-grid">
+                            <div className="edit-property-field edit-property-field-full">
+                                <label>Property Title</label>
+                                <input
+                                    name="title"
+                                    value={formData.title}
+                                    onChange={handleChange}
+                                    placeholder="Enter property title"
+                                    required
+                                />
+                            </div>
+
+                            <div className="edit-property-field edit-property-field-full">
+                                <label>Description</label>
+                                <textarea
+                                    name="description"
+                                    value={formData.description}
+                                    onChange={handleChange}
+                                    placeholder="Describe your property..."
+                                    required
+                                />
+                            </div>
+
+                            <div className="edit-property-field edit-property-field-full">
+                                <label>Location</label>
+                                <input
+                                    name="location"
+                                    value={formData.location}
+                                    onChange={handleChange}
+                                    placeholder="Enter property location"
+                                    required
+                                />
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* PROPERTY SPECIFICATIONS */}
+                    <section className="edit-property-section">
+                        <div className="edit-property-section-heading">
+                            <h2>Property Specifications</h2>
+                            <p>Update the type, purpose and pricing.</p>
+                        </div>
+
+                        <div className="edit-property-grid">
+                            <div className="edit-property-field">
+                                <label>Listing Purpose</label>
+                                <select
+                                    name="listing_type"
+                                    value={formData.listing_type}
+                                    onChange={handleChange}
+                                >
+                                    <option value="rent">For Rent</option>
+                                    <option value="sale">For Sale</option>
+                                </select>
+                            </div>
+
+                            <div className="edit-property-field">
+                                <label>Property Type</label>
+                                <select
+                                    name="property_type"
+                                    value={formData.property_type}
+                                    onChange={handleChange}
+                                >
+                                    <option value="apartment">Apartment</option>
+                                    <option value="house">House</option>
+                                    <option value="room">Room</option>
+                                    <option value="villa">Villa</option>
+                                    <option value="pg">PG</option>
+                                    <option value="plot">Plot</option>
+                                    <option value="commercial">Commercial</option>
+                                </select>
+                            </div>
+
+                            {formData.listing_type === 'rent' ? (
+                                <div className="edit-property-field">
+                                    <label>Monthly Rent (₹)</label>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        name="rent"
+                                        value={formData.rent}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+                            ) : (
+                                <div className="edit-property-field">
+                                    <label>Sale Price (₹)</label>
+                                    <input
+                                        type="number"
+                                        min="1"
+                                        name="sale_price"
+                                        value={formData.sale_price}
+                                        onChange={handleChange}
+                                        required
+                                    />
+                                </div>
+                            )}
+
+                            {formData.property_type !== 'plot' && (
+                                <>
+                                    <div className="edit-property-field">
+                                        <label>Bedrooms</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            name="bedrooms"
+                                            value={formData.bedrooms}
+                                            onChange={handleChange}
+                                            required
+                                        />
+                                    </div>
+
+                                    <div className="edit-property-field">
+                                        <label>Bathrooms</label>
+                                        <input
+                                            type="number"
+                                            min="0"
+                                            name="bathrooms"
+                                            value={formData.bathrooms}
+                                            onChange={handleChange}
+                                            required
+                                        />
+                                    </div>
+                                </>
+                            )}
+
+                            <div className="edit-property-field">
+                                <label>Area (sq. ft.)</label>
+                                <input
+                                    type="number"
+                                    min="1"
+                                    name="area_sqft"
+                                    value={formData.area_sqft}
+                                    onChange={handleChange}
+                                    required
+                                />
+                            </div>
+                        </div>
+
+                        <div className="edit-property-availability" style={{ marginTop: '22px' }}>
+                            <input
+                                type="checkbox"
+                                id="edit-property-available"
+                                name="is_available"
+                                checked={formData.is_available}
+                                onChange={handleChange}
+                            />
+                            <label htmlFor="edit-property-available">
+                                Available for listing
+                            </label>
+                        </div>
+                    </section>
+
+                    {/* PROPERTY LOCATION */}
+                    <section className="edit-property-section">
+                        <div className="edit-property-section-heading">
+                            <h2>Property Location</h2>
+                            <p>Adjust your property's position using the map.</p>
+                        </div>
+
+                        <div className="edit-property-location">
+                            <LocationPicker
+                                latitude={formData.latitude}
+                                longitude={formData.longitude}
+                                onLocationSelect={handleLocationSelect}
+                            />
+                        </div>
+                    </section>
+
+                    {/* EXISTING IMAGES */}
+                    <section className="edit-property-section">
+                        <div className="edit-property-section-heading">
+                            <h2>Existing Photographs</h2>
+                            <p>Manage photographs already uploaded for this property.</p>
+                        </div>
+
+                        {existingImages.length === 0 ? (
+                            <div className="edit-property-no-images">
+                                No images uploaded yet.
+                            </div>
+                        ) : (
+                            <div className="edit-property-image-grid">
+                                {existingImages.map((image) => (
+                                    <div
+                                        className="edit-property-image-card"
+                                        key={image.id}
+                                    >
+                                        <img
+                                            src={image.image}
+                                            alt="Property"
+                                            loading="lazy"
+                                            decoding="async"
+                                        />
+
+                                        <button
+                                            type="button"
+                                            className="edit-property-image-button"
+                                            disabled={saving}
+                                            onClick={() => deleteExistingImage(image.id)}
+                                        >
+                                            <Trash2 size={14} />
+                                            Delete Image
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
+                    </section>
+
+                    {/* ADD MORE IMAGES */}
+                    <section className="edit-property-section">
+                        <div className="edit-property-section-heading">
+                            <h2>Add More Photographs</h2>
+                            <p>Upload additional photographs for your listing.</p>
+                        </div>
+
+                        <label className="edit-property-upload">
+                            <input
+                                type="file"
+                                accept="image/*"
+                                multiple
+                                onChange={handleImageChange}
+                            />
+                            <p>
+                                Select multiple additional property photographs.
+                            </p>
+                        </label>
+
+                        {newImages.length > 0 && (
+                            <>
+                                <div className="edit-property-image-grid">
+                                    {newImages.map((image, index) => (
+                                        <div
+                                            className="edit-property-image-card"
+                                            key={image.id}
+                                        >
+                                            <img
+                                                src={image.preview}
+                                                alt={`New property image ${index + 1}`}
+                                            />
+
+                                            <button
+                                                type="button"
+                                                className="edit-property-image-button"
+                                                disabled={saving}
+                                                onClick={() => removeNewImage(image.id)}
+                                            >
+                                                <Trash2 size={14} />
+                                                Remove
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+
+                                <p className="edit-property-image-count">
+                                    {newImages.length} new image(s) selected
+                                </p>
+                            </>
+                        )}
+                    </section>
+
+                    {error && (
+                        <div className="edit-property-error">
+                            {error}
+                        </div>
+                    )}
+
+                    <button
+                        type="submit"
+                        className="edit-property-submit"
+                        disabled={saving}
+                    >
+                        {saving ? (
+                            <>
+                                <LoaderCircle size={18} />
+                                Updating Property...
+                            </>
+                        ) : (
+                            <>
+                                <Save size={18} />
+                                Update Property
+                            </>
+                        )}
+                    </button>
+
+                </form>
+            </div>
         </div>
     );
+
 }
 
 export default EditProperty;

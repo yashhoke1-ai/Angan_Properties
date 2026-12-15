@@ -1,23 +1,33 @@
-
-# Environment variables
-.env
-.env.*
-
-# Python
-__pycache__/
-*.py[cod]
-
-# Django
-*.log
-*.sqlite3
-media/
-
-# Virtual environment
-venv/
-
 # Old project backups
 /frontend_backup/
 /property/
 
-# Collected static files
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+backend/.env
+frontend/.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Local database
+db.sqlite3
+*.sqlite3
+
+# Uploaded files and generated static files
+media/
+backend/media/
 staticfiles/
+
+# Frontend dependencies and builds
+node_modules/
+dist/
+
+# System files
+.DS_Store
+Thumbs.db

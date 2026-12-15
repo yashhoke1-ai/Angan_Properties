@@ -1,7 +1,9 @@
 
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import api, { getCsrfToken } from '../services/api';
+import './Register.css';
 
 function Register() {
     const navigate = useNavigate();
@@ -36,6 +38,7 @@ function Register() {
 
             alert('Registration successful! Please log in.');
             navigate('/login');
+
         } catch (err) {
             console.error('Registration error:', err);
 
@@ -58,72 +61,175 @@ function Register() {
     };
 
     return (
-        <div className="login-page">
-            <div className="login-card">
-                <h2>Create Your Account</h2>
-                <p>Join Angan Properties and find your perfect property.</p>
+        <div className="register-page">
 
-                {error && <p style={{ color: 'red' }}>{error}</p>}
-
-                <form onSubmit={handleSubmit}>
-                    <input
-                        type="text"
-                        name="username"
-                        placeholder="Username"
-                        value={formData.username}
-                        onChange={handleChange}
-                        required
-                    />
-
-                    <input
-                        type="email"
-                        name="email"
-                        placeholder="Email Address"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                    />
-
-                    <input
-                        type="text"
-                        name="phone"
-                        placeholder="Phone Number"
-                        value={formData.phone}
-                        onChange={handleChange}
-                    />
-
-                    <textarea
-                        name="address"
-                        placeholder="Your Address"
-                        value={formData.address}
-                        onChange={handleChange}
-                    />
-
-                    <input
-                        type="password"
-                        name="password"
-                        placeholder="Password (minimum 8 characters)"
-                        value={formData.password}
-                        onChange={handleChange}
-                        required
-                        minLength={8}
-                    />
-
-                    <button type="submit" disabled={loading}>
-                        {loading ? 'Creating Account...' : 'Register'}
-                    </button>
-                </form>
-
-                <p>
-                    Already have an account?{' '}
-                    <span
-                        onClick={() => navigate('/login')}
-                        style={{ color: '#2563eb', cursor: 'pointer' }}
-                    >
-                        Login
+            {/* EDITORIAL IMAGE SECTION */}
+            <section className="register-visual">
+                <div className="register-visual-content">
+                    <span className="register-visual-eyebrow">
+                        DISCOVER ANGAN
                     </span>
-                </p>
-            </div>
+
+                    <h2>
+                        Every great
+                        <br />
+                        journey starts
+                        <br />
+                        somewhere.
+                    </h2>
+
+                    <p>
+                        Create your account and discover a better way
+                        to explore properties, connect with people
+                        and find your next place.
+                    </p>
+                </div>
+            </section>
+
+            {/* REGISTRATION FORM */}
+            <section className="register-form-side">
+                <div className="register-form-container">
+
+                    <span className="register-form-eyebrow">
+                        JOIN OUR COMMUNITY
+                    </span>
+
+                    <h1>Create Your Account</h1>
+
+                    <p className="register-form-description">
+                        Join Angan Properties and begin your property journey.
+                    </p>
+
+                    <form
+                        className="register-form"
+                        onSubmit={handleSubmit}
+                    >
+
+                        <div className="register-field">
+                            <label htmlFor="register-username">
+                                Username
+                            </label>
+
+                            <input
+                                id="register-username"
+                                type="text"
+                                name="username"
+                                placeholder="Choose a username"
+                                value={formData.username}
+                                onChange={handleChange}
+                                autoComplete="username"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-email">
+                                Email Address
+                            </label>
+
+                            <input
+                                id="register-email"
+                                type="email"
+                                name="email"
+                                placeholder="Enter your email address"
+                                value={formData.email}
+                                onChange={handleChange}
+                                autoComplete="email"
+                                required
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-phone">
+                                Phone Number
+                            </label>
+
+                            <input
+                                id="register-phone"
+                                type="tel"
+                                name="phone"
+                                placeholder="Enter your phone number"
+                                value={formData.phone}
+                                onChange={handleChange}
+                                autoComplete="tel"
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-address">
+                                Address
+                            </label>
+
+                            <textarea
+                                id="register-address"
+                                name="address"
+                                placeholder="Enter your address"
+                                value={formData.address}
+                                onChange={handleChange}
+                                autoComplete="street-address"
+                            />
+                        </div>
+
+                        <div className="register-field">
+                            <label htmlFor="register-password">
+                                Password
+                            </label>
+
+                            <input
+                                id="register-password"
+                                type="password"
+                                name="password"
+                                placeholder="Minimum 8 characters"
+                                value={formData.password}
+                                onChange={handleChange}
+                                autoComplete="new-password"
+                                required
+                                minLength={8}
+                            />
+                        </div>
+
+                        {error && (
+                            <div className="register-error">
+                                {error}
+                            </div>
+                        )}
+
+                        <button
+                            type="submit"
+                            className="register-submit"
+                            disabled={loading}
+                        >
+                            {loading ? (
+                                'Creating Account...'
+                            ) : (
+                                <>
+                                    Create Account
+                                    <ArrowRight
+                                        size={17}
+                                        style={{
+                                            marginLeft: '9px',
+                                            verticalAlign: 'middle',
+                                        }}
+                                    />
+                                </>
+                            )}
+                        </button>
+
+                    </form>
+
+                    <p className="register-login-link">
+                        Already have an account?{' '}
+                        <button
+                            type="button"
+                            onClick={() => navigate('/login')}
+                        >
+                            Sign In
+                        </button>
+                    </p>
+
+                </div>
+            </section>
+
         </div>
     );
 }

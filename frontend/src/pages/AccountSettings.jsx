@@ -1,7 +1,9 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { ArrowLeft, Save, ShieldCheck, LockKeyhole } from 'lucide-react';
 import api from '../services/api';
+import './AccountSettings.css';
 
 function AccountSettings() {
   const navigate = useNavigate();
@@ -133,164 +135,259 @@ function AccountSettings() {
   };
 
   if (loading) {
-    return <p style={{ padding: '30px' }}>Loading account settings...</p>;
+    return (
+      <div className="account-settings-page">
+        <div className="account-settings-container">
+          <div className="account-settings-loading">
+            Loading account settings...
+          </div>
+        </div>
+      </div>
+    );
   }
 
   return (
-    <div style={containerStyle}>
-      <h2>Account Settings</h2>
+    <main className="account-settings-page">
+      <div className="account-settings-container">
 
-      <p>Update your personal account information.</p>
-
-      {message && (
-        <p style={{ color: 'green' }}>{message}</p>
-      )}
-
-      {error && (
-        <p style={{ color: 'red' }}>{error}</p>
-      )}
-
-      <form onSubmit={handleSubmit}>
-        <div style={fieldStyle}>
-          <label>Username</label>
-          <input
-            type="text"
-            name="username"
-            value={formData.username}
-            onChange={handleChange}
-            required
-            style={inputStyle}
-          />
-        </div>
-
-        <div style={fieldStyle}>
-          <label>Email Address</label>
-          <input
-            type="email"
-            name="email"
-            value={formData.email}
-            onChange={handleChange}
-            required
-            style={inputStyle}
-          />
-        </div>
-
-        <div style={fieldStyle}>
-          <label>Phone Number</label>
-          <input
-            type="text"
-            name="phone"
-            value={formData.phone}
-            onChange={handleChange}
-            style={inputStyle}
-          />
-        </div>
-
-        <div style={fieldStyle}>
-          <label>Address</label>
-          <textarea
-            name="address"
-            value={formData.address}
-            onChange={handleChange}
-            rows="3"
-            style={inputStyle}
-          />
-        </div>
-
-        <button type="submit" disabled={saving}>
-          {saving ? 'Saving...' : 'Save Changes'}
-        </button>
-      </form>
-
-      <hr style={{ margin: '30px 0' }} />
-
-      <h3>Change Password</h3>
-
-      <p>Update your password to keep your account secure.</p>
-
-      {passwordMessage && (
-        <p style={{ color: 'green' }}>{passwordMessage}</p>
-      )}
-
-      {passwordError && (
-        <p style={{ color: 'red' }}>{passwordError}</p>
-      )}
-
-      <form onSubmit={handlePasswordSubmit}>
-        <div style={fieldStyle}>
-          <label>Current Password</label>
-          <input
-            type="password"
-            name="current_password"
-            value={passwordData.current_password}
-            onChange={handlePasswordChange}
-            required
-            style={inputStyle}
-          />
-        </div>
-
-        <div style={fieldStyle}>
-          <label>New Password</label>
-          <input
-            type="password"
-            name="new_password"
-            value={passwordData.new_password}
-            onChange={handlePasswordChange}
-            required
-            style={inputStyle}
-          />
-        </div>
-
-        <div style={fieldStyle}>
-          <label>Confirm New Password</label>
-          <input
-            type="password"
-            name="confirm_password"
-            value={passwordData.confirm_password}
-            onChange={handlePasswordChange}
-            required
-            style={inputStyle}
-          />
-        </div>
-
-        <button
-          type="submit"
-          disabled={changingPassword}
+        <Link
+          to="/customer-dashboard"
+          className="account-settings-back"
         >
-          {changingPassword ? 'Changing Password...' : 'Change Password'}
-        </button>
-      </form>
-
-      <p style={{ marginTop: '25px' }}>
-        <Link to="/customer-dashboard">
+          <ArrowLeft size={17} />
           Back to Dashboard
         </Link>
-      </p>
-    </div>
+
+        {/* PAGE HEADER */}
+        <header className="account-settings-header">
+          <span className="account-settings-eyebrow">
+            YOUR PERSONAL SPACE
+          </span>
+
+          <h1>Account Settings</h1>
+
+          <p>
+            Manage your personal information and keep your
+            Angan Properties account secure.
+          </p>
+        </header>
+
+        {/* PERSONAL INFORMATION */}
+        <section className="account-settings-card">
+          <div className="account-settings-card-heading">
+            <h2>Personal Information</h2>
+            <p>
+              Keep your contact details up to date.
+            </p>
+          </div>
+
+          {message && (
+            <div
+              className="account-settings-message account-settings-success"
+              role="status"
+            >
+              {message}
+            </div>
+          )}
+
+          {error && (
+            <div
+              className="account-settings-message account-settings-error"
+              role="alert"
+            >
+              {error}
+            </div>
+          )}
+
+          <form
+            className="account-settings-form"
+            onSubmit={handleSubmit}
+          >
+            <div className="account-settings-field">
+              <label htmlFor="settings-username">
+                Username
+              </label>
+
+              <input
+                id="settings-username"
+                type="text"
+                name="username"
+                value={formData.username}
+                onChange={handleChange}
+                required
+                autoComplete="username"
+              />
+            </div>
+
+            <div className="account-settings-field">
+              <label htmlFor="settings-email">
+                Email Address
+              </label>
+
+              <input
+                id="settings-email"
+                type="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                required
+                autoComplete="email"
+              />
+            </div>
+
+            <div className="account-settings-field">
+              <label htmlFor="settings-phone">
+                Phone Number
+              </label>
+
+              <input
+                id="settings-phone"
+                type="tel"
+                name="phone"
+                value={formData.phone || ''}
+                onChange={handleChange}
+                autoComplete="tel"
+              />
+            </div>
+
+            <div className="account-settings-field">
+              <label htmlFor="settings-address">
+                Address
+              </label>
+
+              <textarea
+                id="settings-address"
+                name="address"
+                value={formData.address || ''}
+                onChange={handleChange}
+                rows={3}
+                autoComplete="street-address"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="account-settings-primary-button"
+              disabled={saving}
+            >
+              <Save size={17} />
+              {saving ? 'Saving Changes...' : 'Save Changes'}
+            </button>
+          </form>
+        </section>
+
+        {/* PASSWORD SECURITY */}
+        <section className="account-settings-card">
+          <div className="account-settings-card-heading">
+            <h2>Change Password</h2>
+            <p>
+              Update your password regularly to help protect
+              your account.
+            </p>
+          </div>
+
+          {passwordMessage && (
+            <div
+              className="account-settings-message account-settings-success"
+              role="status"
+            >
+              {passwordMessage}
+            </div>
+          )}
+
+          {passwordError && (
+            <div
+              className="account-settings-message account-settings-error"
+              role="alert"
+            >
+              {passwordError}
+            </div>
+          )}
+
+          <form
+            className="account-settings-form"
+            onSubmit={handlePasswordSubmit}
+          >
+            <div className="account-settings-field">
+              <label htmlFor="current-password">
+                Current Password
+              </label>
+
+              <input
+                id="current-password"
+                type="password"
+                name="current_password"
+                value={passwordData.current_password}
+                onChange={handlePasswordChange}
+                required
+                autoComplete="current-password"
+              />
+            </div>
+
+            <div className="account-settings-field">
+              <label htmlFor="new-password">
+                New Password
+              </label>
+
+              <input
+                id="new-password"
+                type="password"
+                name="new_password"
+                value={passwordData.new_password}
+                onChange={handlePasswordChange}
+                required
+                autoComplete="new-password"
+              />
+            </div>
+
+            <div className="account-settings-field">
+              <label htmlFor="confirm-password">
+                Confirm New Password
+              </label>
+
+              <input
+                id="confirm-password"
+                type="password"
+                name="confirm_password"
+                value={passwordData.confirm_password}
+                onChange={handlePasswordChange}
+                required
+                autoComplete="new-password"
+              />
+            </div>
+
+            <button
+              type="submit"
+              className="account-settings-primary-button"
+              disabled={changingPassword}
+            >
+              <LockKeyhole size={17} />
+              {changingPassword
+                ? 'Changing Password...'
+                : 'Change Password'}
+            </button>
+          </form>
+
+          <div className="account-settings-security-note">
+            <ShieldCheck size={20} />
+            <span>
+              Your password helps protect your personal information
+              and property activities on Angan Properties.
+            </span>
+          </div>
+        </section>
+
+        <Link
+          to="/customer-dashboard"
+          className="account-settings-dashboard-link"
+        >
+          <ArrowLeft size={16} />
+          Return to Customer Dashboard
+        </Link>
+
+      </div>
+    </main>
   );
 }
-
-const containerStyle = {
-  maxWidth: '650px',
-  margin: '40px auto',
-  padding: '25px',
-  background: '#fff',
-  borderRadius: '10px',
-  boxShadow: '0 2px 12px rgba(0,0,0,0.08)',
-};
-
-const fieldStyle = {
-  marginBottom: '15px',
-};
-
-const inputStyle = {
-  display: 'block',
-  width: '100%',
-  padding: '10px',
-  marginTop: '6px',
-  border: '1px solid #ccc',
-  borderRadius: '5px',
-  boxSizing: 'border-box',
-};
 
 export default AccountSettings;

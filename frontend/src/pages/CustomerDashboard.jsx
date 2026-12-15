@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
+import './CustomerDashboard.css';
 
 function CustomerDashboard({ user }) {
     const navigate = useNavigate();
@@ -517,237 +518,212 @@ function CustomerDashboard({ user }) {
         );
     };
 
+
     return (
-        <div className="container" style={{ padding: '40px 0' }}>
+        <div className="customer-dashboard">
 
-            {/* HEADER */}
+            {/* PREMIUM DASHBOARD HEADER */}
 
-            <h1>My Customer Dashboard</h1>
+            <header className="dashboard-header">
+                <div>
+                    <span className="dashboard-eyebrow">
+                        YOUR PERSONAL SPACE
+                    </span>
 
-            <p style={{ color: '#64748b', marginTop: '10px' }}>
-                Manage your properties, enquiries, conversations and favourites.
-            </p>
+                    <h1>Welcome back{user?.username ? `, ${user.username}` : ''}</h1>
+
+                    <p>
+                        Manage your properties, enquiries, conversations and favourites
+                        from one place.
+                    </p>
+                </div>
+
+                <div className="dashboard-header-actions">
+                    <button
+                        className="dashboard-primary-button"
+                        onClick={() => navigate('/add-property')}
+                    >
+                        + Post Property
+                    </button>
+
+                    <button
+                        className="dashboard-secondary-button"
+                        onClick={() => navigate('/')}
+                    >
+                        Explore Properties
+                    </button>
+                </div>
+            </header>
 
             {/* QUICK ACTIONS */}
 
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-                gap: '15px',
-                margin: '30px 0'
-            }}>
-                <button
-                    onClick={() => navigate('/add-property')}
-                    style={{ ...buttonStyle, background: '#1c2922' }}
-                >
-                    + Post Property
-                </button>
+            <div className="dashboard-section">
+                <span className="dashboard-eyebrow">
+                    QUICK ACCESS
+                </span>
 
-                <button
-                    onClick={() => navigate('/?type=sale')}
-                    style={{ ...buttonStyle, background: '#2563eb' }}
-                >
-                    Buy Property
-                </button>
+                <div className="dashboard-header-actions">
+                    <button
+                        className="dashboard-secondary-button"
+                        onClick={() => navigate('/?type=sale')}
+                    >
+                        Buy Property
+                    </button>
 
-                <button
-                    onClick={() => navigate('/?type=rent')}
-                    style={{ ...buttonStyle, background: '#0f766e' }}
-                >
-                    Rent Property
-                </button>
+                    <button
+                        className="dashboard-secondary-button"
+                        onClick={() => navigate('/?type=rent')}
+                    >
+                        Rent Property
+                    </button>
 
-                <button
-                    onClick={() => navigate('/')}
-                    style={{ ...buttonStyle, background: '#64748b' }}
-                >
-                    Browse Properties
-                </button>
+                    <button
+                        className="dashboard-secondary-button"
+                        onClick={() => navigate('/add-property')}
+                    >
+                        List a Property
+                    </button>
+                </div>
             </div>
 
             {/* DASHBOARD STATISTICS */}
 
-            <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                gap: '15px',
-                marginTop: '30px'
-            }}>
-                {[
-                    { label: 'My Properties', value: myProperties.length, color: '#2563eb' },
-                    { label: 'Available Properties', value: availableProperties, color: '#16a34a' },
-                    { label: 'Sent Enquiries', value: requests.length, color: '#0f766e' },
-                    { label: 'Received Enquiries', value: receivedRequests.length, color: '#7c3aed' },
-                    { label: 'Pending Received', value: pendingReceivedRequests, color: '#d97706' },
-                    { label: 'My Favourites', value: favourites.length, color: '#db2777' }
-                ].map((item) => (
-                    <div key={item.label} style={cardStyle}>
-                        <p style={{ color: '#64748b' }}>{item.label}</p>
-                        <h1 style={{ color: item.color, marginTop: '8px' }}>
-                            {item.value}
-                        </h1>
-                    </div>
-                ))}
-            </div>
+            <section className="dashboard-section">
+                <span className="dashboard-eyebrow">
+                    YOUR ACTIVITY
+                </span>
+
+                <div className="dashboard-stats-grid">
+                    {[
+                        {
+                            label: 'My Properties',
+                            value: myProperties.length
+                        },
+                        {
+                            label: 'Available Properties',
+                            value: availableProperties
+                        },
+                        {
+                            label: 'Sent Enquiries',
+                            value: requests.length
+                        },
+                        {
+                            label: 'Received Enquiries',
+                            value: receivedRequests.length
+                        },
+                        {
+                            label: 'Pending Received',
+                            value: pendingReceivedRequests
+                        },
+                        {
+                            label: 'My Favourites',
+                            value: favourites.length
+                        }
+                    ].map((item) => (
+                        <div className="dashboard-stat-card" key={item.label}>
+                            <p className="dashboard-stat-label">
+                                {item.label}
+                            </p>
+
+                            <h2 className="dashboard-stat-value">
+                                {item.value}
+                            </h2>
+                        </div>
+                    ))}
+                </div>
+            </section>
+
 
             {/* RECEIVED ENQUIRIES */}
 
-            <div style={sectionStyle}>
-                <div style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '12px'
-                }}>
-                    <h2>Enquiries Received ({receivedRequests.length})</h2>
+            <section className="dashboard-section">
+                <div className="dashboard-section-heading">
+                    <div>
+                        <span className="dashboard-eyebrow">PROPERTY INTEREST</span>
+                        <h2>Enquiries Received ({receivedRequests.length})</h2>
+                        <p className="dashboard-section-description">
+                            Manage enquiries from customers interested in your properties.
+                        </p>
+                    </div>
 
                     <button
+                        className="dashboard-secondary-button"
                         onClick={handleRefresh}
                         disabled={refreshing}
-                        style={{
-                            ...buttonStyle,
-                            background: '#315f9f',
-                            opacity: refreshing ? 0.6 : 1
-                        }}
                     >
                         {refreshing ? 'Refreshing...' : '↻ Refresh Enquiries'}
                     </button>
                 </div>
 
-                <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Manage enquiries from other customers about your properties.
-                </p>
-
-                {receivedLoading && <p>Loading received enquiries...</p>}
+                {receivedLoading && (
+                    <p>Loading received enquiries...</p>
+                )}
 
                 {!receivedLoading && receivedRequests.length === 0 && (
-                    <div style={{
-                        ...cardStyle,
-                        textAlign: 'center',
-                        marginTop: '20px',
-                        padding: '30px'
-                    }}>
+                    <div className="dashboard-empty-state">
                         <h3>No Enquiries Received Yet</h3>
-                        <p style={{ color: '#64748b', marginTop: '10px' }}>
+                        <p>
                             Enquiries about your posted properties will appear here.
                         </p>
                     </div>
                 )}
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                    gap: '20px',
-                    marginTop: '20px'
-                }}>
+                <div className="dashboard-card-grid">
                     {receivedRequests.map((request) => (
-                        <div key={request.id} style={cardStyle}>
-                            <div style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                gap: '10px',
-                                marginBottom: '15px'
-                            }}>
-                                <span style={{
-                                    background: '#ede9fe',
-                                    color: '#6d28d9',
-                                    padding: '6px 12px',
-                                    borderRadius: '20px',
-                                    fontSize: '12px',
-                                    fontWeight: '600'
-                                }}>
+                        <div className="dashboard-card" key={request.id}>
+                            <div className="dashboard-enquiry-top">
+                                <span className="dashboard-enquiry-label">
                                     Received Enquiry
                                 </span>
 
-                                <span style={{
-                                    ...getStatusStyle(request.status),
-                                    padding: '6px 12px',
-                                    borderRadius: '20px',
-                                    fontSize: '12px',
-                                    fontWeight: '700',
-                                    textTransform: 'capitalize'
-                                }}>
+                                <span className={`dashboard-status dashboard-status-${request.status}`}>
                                     {request.status}
                                 </span>
                             </div>
 
                             <h3>{request.property_title}</h3>
 
-                            <p style={{ color: '#64748b', marginTop: '8px' }}>
+                            <p className="dashboard-card-muted">
                                 📍 {request.property_location || 'Location unavailable'}
                             </p>
 
-                            <p style={{ marginTop: '10px' }}>
-                                <strong>Enquiry from:</strong>{' '}
-                                {request.customer_username || 'Customer'}
-                            </p>
+                            <div className="dashboard-detail-row">
+                                <strong>Enquiry from</strong>
+                                <span>{request.customer_username || 'Customer'}</span>
+                            </div>
 
-                            <div style={{
-                                background: '#f8fafc',
-                                padding: '12px',
-                                borderRadius: '8px',
-                                marginTop: '15px'
-                            }}>
+                            <div className="dashboard-message-preview">
                                 <strong>Customer's Message</strong>
-                                <p style={{
-                                    color: '#475569',
-                                    marginTop: '6px',
-                                    overflowWrap: 'anywhere'
-                                }}>
+                                <p>
                                     {request.message || 'No message provided'}
                                 </p>
                             </div>
 
-                            <p style={{
-                                color: '#64748b',
-                                fontSize: '13px',
-                                marginTop: '12px'
-                            }}>
+                            <p className="dashboard-enquiry-id">
                                 Enquiry ID: #{request.id}
                             </p>
 
                             <button
+                                className="dashboard-secondary-button dashboard-full-button"
                                 onClick={() => navigate(`/properties/${request.property}`)}
-                                style={{
-                                    ...buttonStyle,
-                                    width: '100%',
-                                    marginTop: '12px',
-                                    background: '#315f9f'
-                                }}
                             >
                                 View Property
                             </button>
 
                             {request.status === 'pending' && (
-                                <div style={{
-                                    display: 'flex',
-                                    gap: '10px',
-                                    marginTop: '10px'
-                                }}>
+                                <div className="dashboard-action-row">
                                     <button
+                                        className="dashboard-accept-button"
                                         onClick={() => handleEnquiryStatus(request.id, 'accepted')}
                                         disabled={updatingRequestId === request.id}
-                                        style={{
-                                            ...buttonStyle,
-                                            flex: 1,
-                                            background: '#16a34a',
-                                            opacity: updatingRequestId === request.id ? 0.6 : 1
-                                        }}
                                     >
                                         {updatingRequestId === request.id ? 'Updating...' : 'Accept'}
                                     </button>
 
                                     <button
+                                        className="dashboard-reject-button"
                                         onClick={() => handleEnquiryStatus(request.id, 'rejected')}
                                         disabled={updatingRequestId === request.id}
-                                        style={{
-                                            ...buttonStyle,
-                                            flex: 1,
-                                            background: '#dc2626',
-                                            opacity: updatingRequestId === request.id ? 0.6 : 1
-                                        }}
                                     >
                                         Reject
                                     </button>
@@ -758,7 +734,8 @@ function CustomerDashboard({ user }) {
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
+
 
             <hr style={{
                 margin: '40px 0',
@@ -766,29 +743,31 @@ function CustomerDashboard({ user }) {
                 borderTop: '1px solid #e2e8f0'
             }} />
 
+
             {/* SENT ENQUIRIES */}
 
-            <div style={sectionStyle}>
-                <h2>My Sent Enquiries ({requests.length})</h2>
+            <section className="dashboard-section">
+                <div className="dashboard-section-heading">
+                    <div>
+                        <span className="dashboard-eyebrow">YOUR PROPERTY INTEREST</span>
+                        <h2>My Sent Enquiries ({requests.length})</h2>
+                        <p className="dashboard-section-description">
+                            Follow the progress of enquiries you have sent to other customers.
+                        </p>
+                    </div>
+                </div>
 
-                <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Track enquiries you have sent to other customers.
-                </p>
+                {/* ENQUIRY STATUS SUMMARY */}
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                    gap: '15px',
-                    marginTop: '20px'
-                }}>
+                <div className="dashboard-stats-grid dashboard-enquiry-stats">
                     {[
-                        { label: 'Pending', value: pendingRequests, color: '#d97706' },
-                        { label: 'Accepted', value: acceptedRequests, color: '#16a34a' },
-                        { label: 'Rejected', value: rejectedRequests, color: '#dc2626' }
+                        { label: 'Pending', value: pendingRequests, status: 'pending' },
+                        { label: 'Accepted', value: acceptedRequests, status: 'accepted' },
+                        { label: 'Rejected', value: rejectedRequests, status: 'rejected' }
                     ].map((item) => (
-                        <div key={item.label} style={cardStyle}>
-                            <p style={{ color: '#64748b' }}>{item.label}</p>
-                            <h2 style={{ color: item.color, marginTop: '8px' }}>
+                        <div className="dashboard-stat-card" key={item.label}>
+                            <p className="dashboard-stat-label">{item.label}</p>
+                            <h2 className={`dashboard-stat-value dashboard-stat-${item.status}`}>
                                 {item.value}
                             </h2>
                         </div>
@@ -798,109 +777,59 @@ function CustomerDashboard({ user }) {
                 {loading && <p>Loading your sent enquiries...</p>}
 
                 {error && (
-                    <p style={{ color: 'red', marginTop: '15px' }}>{error}</p>
+                    <p className="dashboard-error-message">{error}</p>
                 )}
 
                 {!loading && !error && requests.length === 0 && (
-                    <div style={{
-                        ...cardStyle,
-                        textAlign: 'center',
-                        marginTop: '20px',
-                        padding: '35px'
-                    }}>
+                    <div className="dashboard-empty-state">
                         <h3>No Sent Enquiries Yet</h3>
-                        <p style={{ color: '#64748b', margin: '12px 0 20px' }}>
-                            Browse properties and contact another customer to get started.
+                        <p>
+                            Explore available properties and contact another customer to get started.
                         </p>
 
                         <button
+                            className="dashboard-primary-button"
                             onClick={() => navigate('/')}
-                            style={{ ...buttonStyle, background: '#315f9f' }}
+                            style={{ marginTop: '20px' }}
                         >
                             Explore Properties
                         </button>
                     </div>
                 )}
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
-                    gap: '20px',
-                    marginTop: '20px'
-                }}>
+                <div className="dashboard-card-grid">
                     {requests.map((request) => (
-                        <div key={request.id} style={cardStyle}>
-                            <div style={{
-                                display: 'flex',
-                                justifyContent: 'space-between',
-                                alignItems: 'center',
-                                gap: '10px',
-                                marginBottom: '15px'
-                            }}>
-                                <span style={{
-                                    background: '#dbeafe',
-                                    color: '#1d4ed8',
-                                    padding: '6px 12px',
-                                    borderRadius: '20px',
-                                    fontSize: '12px',
-                                    fontWeight: '600'
-                                }}>
+                        <div className="dashboard-card" key={request.id}>
+                            <div className="dashboard-enquiry-top">
+                                <span className="dashboard-enquiry-label">
                                     {getListingLabel(request.listing_type)}
                                 </span>
 
-                                <span style={{
-                                    ...getStatusStyle(request.status),
-                                    padding: '6px 12px',
-                                    borderRadius: '20px',
-                                    fontSize: '12px',
-                                    fontWeight: '700',
-                                    textTransform: 'capitalize'
-                                }}>
+                                <span className={`dashboard-status dashboard-status-${request.status}`}>
                                     {request.status}
                                 </span>
                             </div>
 
                             <h3>{request.property_title}</h3>
 
-                            <p style={{
-                                color: '#64748b',
-                                marginTop: '8px'
-                            }}>
+                            <p className="dashboard-card-muted">
                                 📍 {request.property_location || 'Location unavailable'}
                             </p>
 
-                            <div style={{
-                                background: '#f8fafc',
-                                padding: '12px',
-                                borderRadius: '8px',
-                                marginTop: '15px'
-                            }}>
+                            <div className="dashboard-message-preview">
                                 <strong>Your Message</strong>
-                                <p style={{
-                                    color: '#475569',
-                                    marginTop: '6px',
-                                    overflowWrap: 'anywhere'
-                                }}>
+                                <p>
                                     {request.message || 'No message provided'}
                                 </p>
                             </div>
 
-                            <p style={{
-                                color: '#64748b',
-                                fontSize: '13px',
-                                marginTop: '12px'
-                            }}>
+                            <p className="dashboard-enquiry-id">
                                 Enquiry ID: #{request.id}
                             </p>
 
                             <button
+                                className="dashboard-secondary-button dashboard-full-button"
                                 onClick={() => navigate(`/properties/${request.property}`)}
-                                style={{
-                                    ...buttonStyle,
-                                    width: '100%',
-                                    marginTop: '12px',
-                                    background: '#315f9f'
-                                }}
                             >
                                 View Property
                             </button>
@@ -909,7 +838,8 @@ function CustomerDashboard({ user }) {
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
+
 
             <hr style={{
                 margin: '40px 0',
@@ -917,94 +847,99 @@ function CustomerDashboard({ user }) {
                 borderTop: '1px solid #e2e8f0'
             }} />
 
+
             {/* MY PROPERTIES */}
 
-            <div style={sectionStyle}>
-                <div style={{
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                    flexWrap: 'wrap',
-                    gap: '12px'
-                }}>
-                    <h2>My Properties ({myProperties.length})</h2>
+            <section className="dashboard-section">
+                <div className="dashboard-section-heading">
+                    <div>
+                        <span className="dashboard-eyebrow">YOUR LISTINGS</span>
+                        <h2>My Properties ({myProperties.length})</h2>
+                        <p className="dashboard-section-description">
+                            Manage and update the properties you have listed on Angan.
+                        </p>
+                    </div>
 
                     <button
+                        className="dashboard-primary-button"
                         onClick={() => navigate('/add-property')}
-                        style={{
-                            ...buttonStyle,
-                            background: '#1c2922'
-                        }}
                     >
                         + Add Property
                     </button>
                 </div>
 
-                <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Manage the properties you have posted.
-                </p>
-
                 {propertiesLoading && <p>Loading your properties...</p>}
 
                 {!propertiesLoading && myProperties.length === 0 && (
-                    <p style={{ color: '#64748b', marginTop: '15px' }}>
-                        You haven't posted any properties yet.
-                    </p>
+                    <div className="dashboard-empty-state">
+                        <h3>No Properties Listed Yet</h3>
+                        <p>
+                            Share your first property with the Angan community.
+                        </p>
+
+                        <button
+                            className="dashboard-primary-button"
+                            onClick={() => navigate('/add-property')}
+                            style={{ marginTop: '20px' }}
+                        >
+                            Post Your First Property
+                        </button>
+                    </div>
                 )}
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                    gap: '20px',
-                    marginTop: '20px'
-                }}>
+                <div className="dashboard-card-grid">
                     {myProperties.map((property) => (
-                        <div key={property.id} style={cardStyle}>
+                        <div className="dashboard-card dashboard-property-card" key={property.id}>
+                            <div className="dashboard-enquiry-top">
+                                <span className="dashboard-enquiry-label">
+                                    {getListingLabel(property.listing_type)}
+                                </span>
+
+                                <span className={`dashboard-status ${property.is_available
+                                    ? 'dashboard-status-accepted'
+                                    : 'dashboard-status-rejected'
+                                    }`}>
+                                    {property.is_available ? 'Available' : 'Unavailable'}
+                                </span>
+                            </div>
+
                             <h3>{property.title}</h3>
 
-                            <p style={{ color: '#64748b', marginTop: '8px' }}>
-                                📍 {property.location}
+                            <p className="dashboard-card-muted">
+                                📍 {property.location || 'Location unavailable'}
                             </p>
 
-                            <p style={{ marginTop: '8px' }}>
-                                <strong>Type:</strong> {property.property_type}
-                            </p>
+                            <div className="dashboard-property-details">
+                                <div>
+                                    <span>Property Type</span>
+                                    <strong>{property.property_type || 'Not specified'}</strong>
+                                </div>
 
-                            <p>
-                                <strong>Listing:</strong> {getListingLabel(property.listing_type)}
-                            </p>
+                                <div>
+                                    <span>Listing Purpose</span>
+                                    <strong>{getListingLabel(property.listing_type)}</strong>
+                                </div>
+                            </div>
 
-                            <p>
-                                <strong>Availability:</strong>{' '}
-                                {property.is_available ? 'Available' : 'Unavailable'}
-                            </p>
+                            <div className="dashboard-property-actions">
+                                <button
+                                    className="dashboard-primary-button"
+                                    onClick={() => navigate(`/edit-property/${property.id}`)}
+                                >
+                                    Edit Property
+                                </button>
 
-                            <button
-                                onClick={() => navigate(`/edit-property/${property.id}`)}
-                                style={{
-                                    ...buttonStyle,
-                                    marginTop: '12px',
-                                    background: '#2563eb'
-                                }}
-                            >
-                                Edit Property
-                            </button>
-
-                            <button
-                                onClick={() => handleDeleteProperty(property.id)}
-                                style={{
-                                    ...buttonStyle,
-                                    marginTop: '10px',
-                                    marginLeft: '8px',
-                                    background: '#dc2626'
-                                }}
-                            >
-                                Delete Property
-                            </button>
+                                <button
+                                    className="dashboard-delete-button"
+                                    onClick={() => handleDeleteProperty(property.id)}
+                                >
+                                    Delete Property
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
 
             <hr style={{
                 margin: '40px 0',
@@ -1014,66 +949,76 @@ function CustomerDashboard({ user }) {
 
             {/* MY FAVOURITES */}
 
-            <div style={sectionStyle}>
-                <h2>My Favourite Properties ({favourites.length})</h2>
+            <section className="dashboard-section">
+                <div className="dashboard-section-heading">
+                    <div>
+                        <span className="dashboard-eyebrow">YOUR SAVED COLLECTION</span>
+                        <h2>My Favourite Properties ({favourites.length})</h2>
+                        <p className="dashboard-section-description">
+                            Properties you've saved to revisit later.
+                        </p>
+                    </div>
+                </div>
 
                 {favouritesLoading && <p>Loading favourites...</p>}
 
                 {!favouritesLoading && favourites.length === 0 && (
-                    <p style={{ color: '#64748b', marginTop: '15px' }}>
-                        You haven't saved any favourite properties yet.
-                    </p>
+                    <div className="dashboard-empty-state">
+                        <h3>No Favourite Properties Yet</h3>
+                        <p>
+                            Save properties you love while exploring Angan.
+                        </p>
+
+                        <button
+                            className="dashboard-primary-button"
+                            onClick={() => navigate('/')}
+                            style={{ marginTop: '20px' }}
+                        >
+                            Discover Properties
+                        </button>
+                    </div>
                 )}
 
-                <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))',
-                    gap: '20px',
-                    marginTop: '20px'
-                }}>
+                <div className="dashboard-card-grid">
                     {favourites.map((favourite) => (
-                        <div key={favourite.id} style={cardStyle}>
+                        <div className="dashboard-card" key={favourite.id}>
+                            <span className="dashboard-eyebrow">
+                                SAVED PROPERTY
+                            </span>
+
                             <h3>{favourite.property_title}</h3>
 
-                            <button
-                                onClick={() => navigate(`/properties/${favourite.property}`)}
-                                style={{
-                                    ...buttonStyle,
-                                    marginTop: '12px',
-                                    background: '#315f9f'
-                                }}
-                            >
-                                View Property
-                            </button>
+                            <div className="dashboard-property-actions">
+                                <button
+                                    className="dashboard-primary-button"
+                                    onClick={() => navigate(`/properties/${favourite.property}`)}
+                                >
+                                    View Property
+                                </button>
 
-                            <button
-                                onClick={() => handleRemoveFavourite(favourite.id)}
-                                style={{
-                                    ...buttonStyle,
-                                    marginTop: '10px',
-                                    marginLeft: '8px',
-                                    background: '#dc2626'
-                                }}
-                            >
-                                Remove Favourite
-                            </button>
+                                <button
+                                    className="dashboard-delete-button"
+                                    onClick={() => handleRemoveFavourite(favourite.id)}
+                                >
+                                    Remove Favourite
+                                </button>
+                            </div>
                         </div>
                     ))}
                 </div>
-            </div>
+            </section>
 
-            <button
-                onClick={() => navigate('/')}
-                style={{
-                    ...buttonStyle,
-                    marginTop: '35px',
-                    background: '#1c2922'
-                }}
-            >
-                Back to Home
-            </button>
+            <div className="dashboard-bottom-action">
+                <button
+                    className="dashboard-secondary-button"
+                    onClick={() => navigate('/')}
+                >
+                    ← Back to Home
+                </button>
+            </div>
         </div>
     );
 }
+
 
 export default CustomerDashboard;

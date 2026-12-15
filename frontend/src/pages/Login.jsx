@@ -1,7 +1,9 @@
 
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
 import api, { getCsrfToken } from '../services/api';
+import './Login.css';
 
 function Login() {
   const navigate = useNavigate();
@@ -46,61 +48,119 @@ function Login() {
   };
 
   return (
-    <div className="container" style={{ padding: '60px 0', maxWidth: '450px' }}>
-      <h1>Welcome Back</h1>
+    <div className="login-page">
 
-      <p style={{ margin: '10px 0 25px' }}>
-        Login to your Angan Properties account.
-      </p>
+      {/* EDITORIAL IMAGE SECTION */}
+      <section className="login-visual">
+        <div className="login-visual-content">
+          <span className="login-visual-eyebrow">
+            WELCOME TO ANGAN
+          </span>
 
-      <form onSubmit={handleLogin}>
-        <div style={{ marginBottom: '20px' }}>
-          <label>Username</label>
-          <input
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-            placeholder="Enter your username"
-            required
-            style={{ width: '100%', padding: '12px', marginTop: '8px' }}
-          />
-        </div>
+          <h2>
+            Find a place
+            <br />
+            to call home.
+          </h2>
 
-        <div style={{ marginBottom: '8px' }}>
-          <label>Password</label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            required
-            style={{ width: '100%', padding: '12px', marginTop: '8px' }}
-          />
-        </div>
-
-        <div style={{ textAlign: 'right', marginBottom: '20px' }}>
-          <Link
-            to="/forgot-password"
-            style={{ color: '#2563eb', textDecoration: 'none' }}
-          >
-            Forgot Password?
-          </Link>
-        </div>
-
-        {error && (
-          <p style={{ color: 'red', marginBottom: '15px' }}>
-            {error}
+          <p>
+            Discover thoughtfully selected properties and
+            connect with people to find your next place.
           </p>
-        )}
+        </div>
+      </section>
 
-        <button
-          type="submit"
-          disabled={loading}
-          style={{ width: '100%', padding: '12px' }}
-        >
-          {loading ? 'Logging in...' : 'Login'}
-        </button>
-      </form>
+      {/* LOGIN FORM */}
+      <section className="login-form-side">
+        <div className="login-form-container">
+
+          <span className="login-form-eyebrow">
+            YOUR PERSONAL SPACE
+          </span>
+
+          <h1>Welcome Back</h1>
+
+          <p className="login-form-description">
+            Sign in to your Angan Properties account
+            and continue your property journey.
+          </p>
+
+          <form className="login-form" onSubmit={handleLogin}>
+
+            <div className="login-field">
+              <label htmlFor="login-username">
+                Username
+              </label>
+
+              <input
+                id="login-username"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="Enter your username"
+                autoComplete="username"
+                required
+              />
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="login-password">
+                Password
+              </label>
+
+              <input
+                id="login-password"
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="Enter your password"
+                autoComplete="current-password"
+                required
+              />
+            </div>
+
+            <div className="login-forgot">
+              <Link to="/forgot-password">
+                Forgot Password?
+              </Link>
+            </div>
+
+            {error && (
+              <div className="login-error">
+                {error}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="login-submit"
+              disabled={loading}
+            >
+              {loading ? (
+                'Signing In...'
+              ) : (
+                <>
+                  Sign In
+                  <ArrowRight
+                    size={17}
+                    style={{ marginLeft: '9px', verticalAlign: 'middle' }}
+                  />
+                </>
+              )}
+            </button>
+
+          </form>
+
+          <p className="login-register-link">
+            New to Angan?{' '}
+            <Link to="/register">
+              Create an Account
+            </Link>
+          </p>
+
+        </div>
+      </section>
+
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { Helmet } from 'react-helmet-async';
+import './CustomerProfile.css';
 import {
   ArrowLeft,
   MapPin,
@@ -52,25 +53,40 @@ function CustomerProfile() {
 
   if (loading) {
     return (
-      <div className="container" style={{ padding: '60px 0' }}>
-        <p>Loading customer profile...</p>
+      <div className="customer-profile-page">
+        <div className="customer-profile-container">
+          <div className="customer-profile-loading">
+            <span className="customer-profile-loader" />
+            <p>Loading customer profile...</p>
+          </div>
+        </div>
       </div>
     );
   }
 
   if (error || !customerProfile) {
     return (
-      <div className="container" style={{ padding: '60px 0' }}>
-        <p style={{ color: '#dc2626' }}>
-          {error || 'Customer profile not found.'}
-        </p>
+      <div className="customer-profile-page">
+        <div className="customer-profile-container">
+          <div className="customer-profile-error">
+            <Building2 size={32} />
+            <h2>Profile Unavailable</h2>
+            <p>{error || 'Customer profile not found.'}</p>
 
-        <button onClick={() => navigate('/')}>
-          Back to Home
-        </button>
+            <button
+              type="button"
+              className="customer-profile-back"
+              onClick={() => navigate('/')}
+            >
+              <ArrowLeft size={17} />
+              Back to Home
+            </button>
+          </div>
+        </div>
       </div>
     );
   }
+
 
   const customer = customerProfile.customer;
 
@@ -138,88 +154,41 @@ function CustomerProfile() {
       }}>
         <div className="container">
 
-          {/* BACK BUTTON */}
+          {/* PREMIUM BACK BUTTON */}
           <button
+            className="customer-profile-back"
             onClick={() => navigate(-1)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 17px',
-              border: '1px solid #dce3ec',
-              borderRadius: '8px',
-              background: '#fff',
-              color: '#315f9f',
-              cursor: 'pointer',
-              fontWeight: '600',
-              marginBottom: '25px',
-            }}
           >
-            <ArrowLeft size={18} />
+            <ArrowLeft size={17} />
             Back
           </button>
 
-          {/* CUSTOMER HEADER */}
-          <div style={{
-            background: '#fff',
-            border: '1px solid #e5eaf0',
-            borderRadius: '15px',
-            padding: '30px',
-            marginBottom: '30px',
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '22px',
-              flexWrap: 'wrap',
-            }}>
+          {/* PREMIUM CUSTOMER HEADER */}
+          <section className="customer-profile-header">
+            <div className="customer-profile-identity">
               {customer.profile_photo ? (
                 <img
+                  className="customer-profile-avatar"
                   src={customer.profile_photo}
                   alt={customer.username}
                   loading="lazy"
                   decoding="async"
-                  style={{
-                    width: '100px',
-                    height: '100px',
-                    borderRadius: '50%',
-                    objectFit: 'cover',
-                  }}
                 />
               ) : (
-                <div style={{
-                  width: '100px',
-                  height: '100px',
-                  borderRadius: '50%',
-                  background: '#eaf1fb',
-                  color: '#315f9f',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  fontSize: '38px',
-                  fontWeight: '700',
-                }}>
+                <div className="customer-profile-avatar customer-profile-avatar-fallback">
                   {customer.username?.charAt(0).toUpperCase()}
                 </div>
               )}
 
               <div>
-                <h1 style={{
-                  color: '#243b53',
-                  fontSize: '28px',
-                  margin: '0 0 10px',
-                }}>
+                <span className="dashboard-eyebrow">ANGAN COMMUNITY</span>
+
+                <h1 className="customer-profile-name">
                   {customer.username}
                 </h1>
 
-                <p style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '7px',
-                  color: '#64748b',
-                  margin: 0,
-                }}>
-                  <CalendarDays size={17} />
+                <p className="customer-profile-member">
+                  <CalendarDays size={16} />
 
                   Member since{' '}
                   {new Date(customerProfile.member_since).toLocaleDateString(
@@ -228,117 +197,56 @@ function CustomerProfile() {
                   )}
                 </p>
 
-                <span style={{
-                  display: 'inline-block',
-                  marginTop: '12px',
-                  background: '#e8f7ef',
-                  color: '#218653',
-                  padding: '6px 12px',
-                  borderRadius: '20px',
-                  fontSize: '13px',
-                  fontWeight: '600',
-                }}>
+                <span className="customer-profile-badge">
                   Angan Properties Customer
                 </span>
               </div>
             </div>
 
             {/* CUSTOMER STATISTICS */}
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))',
-              gap: '15px',
-              marginTop: '30px',
-            }}>
-              {[
-                {
-                  label: 'Total Properties',
-                  value: customerProfile.total_properties,
-                  icon: <Building2 size={22} />,
-                },
-                {
-                  label: 'For Sale',
-                  value: saleCount,
-                  icon: <Home size={22} />,
-                },
-                {
-                  label: 'For Rent',
-                  value: rentCount,
-                  icon: <Building2 size={22} />,
-                },
-              ].map((item) => (
-                <div
-                  key={item.label}
-                  style={{
-                    background: '#f5f8fc',
-                    borderRadius: '10px',
-                    padding: '20px',
-                  }}
-                >
-                  <div style={{ color: '#315f9f' }}>
-                    {item.icon}
-                  </div>
-
-                  <h2 style={{
-                    color: '#243b53',
-                    fontSize: '26px',
-                    margin: '10px 0 5px',
-                  }}>
-                    {item.value}
-                  </h2>
-
-                  <p style={{
-                    color: '#64748b',
-                    fontSize: '14px',
-                    margin: 0,
-                  }}>
-                    {item.label}
-                  </p>
+            <div className="customer-profile-stats">
+              <div className="customer-profile-stat">
+                <div className="customer-profile-stat-icon">
+                  <Building2 size={22} />
                 </div>
-              ))}
+
+                <h2>{customerProfile.total_properties}</h2>
+                <p>Total Properties</p>
+              </div>
+
+              <div className="customer-profile-stat">
+                <div className="customer-profile-stat-icon">
+                  <Home size={22} />
+                </div>
+
+                <h2>{saleCount}</h2>
+                <p>For Sale</p>
+              </div>
+
+              <div className="customer-profile-stat">
+                <div className="customer-profile-stat-icon">
+                  <Building2 size={22} />
+                </div>
+
+                <h2>{rentCount}</h2>
+                <p>For Rent</p>
+              </div>
             </div>
-          </div>
+          </section>
 
-          {/* CUSTOMER PROPERTIES */}
-          <div style={{
-            background: '#fff',
-            border: '1px solid #e5eaf0',
-            borderRadius: '15px',
-            padding: '25px',
-          }}>
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              flexWrap: 'wrap',
-              gap: '15px',
-              marginBottom: '22px',
-            }}>
+
+          {/* PREMIUM CUSTOMER PROPERTIES */}
+          <section className="customer-profile-listings">
+            <div className="customer-profile-section-heading">
               <div>
-                <h2 style={{
-                  color: '#243b53',
-                  margin: '0 0 7px',
-                }}>
-                  Properties listed by {customer.username}
-                </h2>
-
-                <p style={{
-                  color: '#64748b',
-                  margin: 0,
-                  fontSize: '14px',
-                }}>
-                  {properties.length} properties listed
-                </p>
+                <span className="customer-profile-eyebrow">PROPERTY COLLECTION</span>
+                <h2>Properties listed by {customer.username}</h2>
+                <p>{properties.length} properties listed</p>
               </div>
             </div>
 
             {/* PROPERTY FILTERS */}
-            <div style={{
-              display: 'flex',
-              gap: '10px',
-              flexWrap: 'wrap',
-              marginBottom: '25px',
-            }}>
+            <div className="customer-profile-filters">
               {[
                 { value: 'all', label: 'All Properties' },
                 { value: 'sale', label: 'For Sale' },
@@ -346,20 +254,10 @@ function CustomerProfile() {
               ].map((filter) => (
                 <button
                   key={filter.value}
+                  type="button"
                   onClick={() => setSelectedFilter(filter.value)}
-                  style={{
-                    padding: '9px 17px',
-                    borderRadius: '7px',
-                    border: '1px solid #315f9f',
-                    background: selectedFilter === filter.value
-                      ? '#315f9f'
-                      : '#fff',
-                    color: selectedFilter === filter.value
-                      ? '#fff'
-                      : '#315f9f',
-                    cursor: 'pointer',
-                    fontWeight: '600',
-                  }}
+                  className={`customer-profile-filter ${selectedFilter === filter.value ? 'active' : ''
+                    }`}
                 >
                   {filter.label}
                 </button>
@@ -368,34 +266,28 @@ function CustomerProfile() {
 
             {/* PROPERTY GRID */}
             {filteredProperties.length === 0 ? (
-              <p style={{
-                color: '#64748b',
-                padding: '25px 0',
-              }}>
-                No properties found in this category.
-              </p>
+              <div className="customer-profile-empty">
+                <Building2 size={30} />
+                <h3>No properties found</h3>
+                <p>No properties are currently listed in this category.</p>
+              </div>
             ) : (
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 260px), 1fr))',
-                gap: '22px',
-              }}>
+              <div className="customer-profile-property-grid">
                 {filteredProperties.map((property) => (
-                  <div
+                  <article
                     key={property.id}
+                    className="customer-profile-property-card"
+                    role="button"
+                    tabIndex={0}
                     onClick={() => navigate(`/properties/${property.id}`)}
-                    style={{
-                      border: '1px solid #e5eaf0',
-                      borderRadius: '12px',
-                      overflow: 'hidden',
-                      cursor: 'pointer',
-                      background: '#fff',
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        navigate(`/properties/${property.id}`);
+                      }
                     }}
                   >
-                    <div style={{
-                      height: '190px',
-                      background: '#eaf1fb',
-                    }}>
+                    <div className="customer-profile-property-image">
                       <img
                         src={
                           property.image ||
@@ -404,114 +296,67 @@ function CustomerProfile() {
                         alt={property.title}
                         loading="lazy"
                         decoding="async"
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                        }}
                       />
+
+                      <span
+                        className={`customer-profile-listing-badge ${property.listing_type === 'sale'
+                          ? 'customer-profile-listing-sale'
+                          : 'customer-profile-listing-rent'
+                          }`}
+                      >
+                        {property.listing_type === 'sale' ? 'For Sale' : 'For Rent'}
+                      </span>
                     </div>
 
-                    <div style={{ padding: '16px' }}>
-                      <span style={{
-                        display: 'inline-block',
-                        background: property.listing_type === 'sale'
-                          ? '#fff3df'
-                          : '#e8f7ef',
-                        color: property.listing_type === 'sale'
-                          ? '#b66a00'
-                          : '#218653',
-                        padding: '5px 10px',
-                        borderRadius: '15px',
-                        fontSize: '12px',
-                        fontWeight: '600',
-                      }}>
-                        {property.listing_type === 'sale'
-                          ? 'For Sale'
-                          : 'For Rent'}
-                      </span>
+                    <div className="customer-profile-property-content">
+                      <h3>{property.title}</h3>
 
-                      <h3 style={{
-                        color: '#243b53',
-                        margin: '12px 0 8px',
-                        fontSize: '18px',
-                      }}>
-                        {property.title}
-                      </h3>
-
-                      <p style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '5px',
-                        color: '#64748b',
-                        fontSize: '13px',
-                        marginBottom: '12px',
-                      }}>
+                      <p className="customer-profile-property-location">
                         <MapPin size={15} />
                         {property.location}
                       </p>
 
                       {property.property_type !== 'plot' && (
-                        <div style={{
-                          display: 'flex',
-                          gap: '15px',
-                          color: '#64748b',
-                          fontSize: '13px',
-                          marginBottom: '14px',
-                        }}>
+                        <div className="customer-profile-property-features">
                           <span>
-                            <BedDouble size={15} />{' '}
+                            <BedDouble size={16} />
                             {property.bedrooms} Beds
                           </span>
 
                           <span>
-                            <Bath size={15} />{' '}
+                            <Bath size={16} />
                             {property.bathrooms} Baths
                           </span>
                         </div>
                       )}
 
-                      <h3 style={{
-                        color: '#315f9f',
-                        margin: 0,
-                        fontSize: '20px',
-                      }}>
-                        ₹{formatPrice(
+                      <div className="customer-profile-property-price">
+                        ₹
+                        {formatPrice(
                           property.listing_type === 'sale'
                             ? property.sale_price
                             : property.rent
                         )}
 
                         {property.listing_type === 'rent' && (
-                          <small style={{
-                            fontSize: '12px',
-                            color: '#64748b',
-                            fontWeight: '400',
-                          }}>
-                            {' '}/ month
-                          </small>
+                          <small> / month</small>
                         )}
-                      </h3>
+                      </div>
 
-                      <p style={{
-                        color: property.is_available
-                          ? '#218653'
-                          : '#dc2626',
-                        fontSize: '13px',
-                        fontWeight: '600',
-                        marginTop: '12px',
-                        marginBottom: 0,
-                      }}>
-                        {property.is_available
-                          ? 'Available'
-                          : 'Not Available'}
+                      <p
+                        className={`customer-profile-availability ${property.is_available
+                          ? 'customer-profile-available'
+                          : 'customer-profile-unavailable'
+                          }`}
+                      >
+                        {property.is_available ? 'Available' : 'Not Available'}
                       </p>
                     </div>
-                  </div>
+                  </article>
                 ))}
               </div>
             )}
-          </div>
+          </section>
 
         </div>
       </div>

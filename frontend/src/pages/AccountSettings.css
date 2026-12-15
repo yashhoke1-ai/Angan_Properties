@@ -1,0 +1,255 @@
+
+/* =========================================
+   ACCOUNT SETTINGS — LUXURY DESIGN
+========================================= */
+
+.account-settings-page {
+  min-height: 100vh;
+  padding: 55px 5% 80px;
+  background: var(--color-ivory);
+}
+
+.account-settings-container {
+  width: 100%;
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.account-settings-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 28px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--color-forest);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-settings-header {
+  margin-bottom: 32px;
+}
+
+.account-settings-eyebrow {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--color-gold-dark);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.account-settings-header h1 {
+  margin: 0 0 10px;
+  color: var(--color-forest);
+  font-family: var(--font-heading);
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 500;
+}
+
+.account-settings-header p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.account-settings-card {
+  margin-bottom: 25px;
+  padding: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: var(--color-white);
+  box-shadow: var(--shadow-soft);
+}
+
+.account-settings-card-heading {
+  margin-bottom: 26px;
+}
+
+.account-settings-card-heading h2 {
+  margin: 0 0 8px;
+  color: var(--color-forest);
+  font-family: var(--font-heading);
+  font-size: 25px;
+  font-weight: 500;
+}
+
+.account-settings-card-heading p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.account-settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.account-settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-settings-field label {
+  color: var(--color-charcoal);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.account-settings-field input,
+.account-settings-field textarea {
+  width: 100%;
+  padding: 13px 15px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  outline: none;
+  background: #fff;
+  color: var(--color-charcoal);
+  font-family: var(--font-body);
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.account-settings-field input:focus,
+.account-settings-field textarea:focus {
+  border-color: var(--color-forest-light);
+  box-shadow: 0 0 0 3px rgba(23, 61, 50, 0.08);
+}
+
+.account-settings-field textarea {
+  min-height: 105px;
+  resize: vertical;
+}
+
+.account-settings-field input:disabled,
+.account-settings-field textarea:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.account-settings-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  gap: 9px;
+  min-height: 47px;
+  padding: 12px 23px;
+  border: 1px solid var(--color-forest);
+  border-radius: 6px;
+  background: var(--color-forest);
+  color: #fff;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.account-settings-primary-button:hover:not(:disabled) {
+  background: var(--color-forest-dark);
+  transform: translateY(-1px);
+}
+
+.account-settings-primary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.account-settings-message {
+  margin-bottom: 20px;
+  padding: 12px 15px;
+  border-radius: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.account-settings-success {
+  border: 1px solid #c9e5d4;
+  background: #eff8f2;
+  color: #236b43;
+}
+
+.account-settings-error {
+  border: 1px solid #f0cccc;
+  background: #fff3f2;
+  color: #b42318;
+}
+
+.account-settings-security-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 22px;
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--color-ivory);
+  color: var(--color-text);
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.account-settings-security-note svg {
+  flex-shrink: 0;
+  color: var(--color-gold-dark);
+}
+
+.account-settings-dashboard-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  color: var(--color-forest);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.account-settings-dashboard-link:hover {
+  color: var(--color-gold-dark);
+}
+
+.account-settings-loading {
+  min-height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-muted);
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 650px) {
+  .account-settings-page {
+    padding: 35px 5% 55px;
+  }
+
+  .account-settings-card {
+    padding: 23px 18px;
+  }
+
+  .account-settings-card-heading h2 {
+    font-size: 22px;
+  }
+
+  .account-settings-primary-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .account-settings-primary-button,
+  .account-settings-field input,
+  .account-settings-field textarea {
+    transition: none;
+  }
+}

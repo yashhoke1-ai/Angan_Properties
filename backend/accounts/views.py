@@ -30,6 +30,7 @@ from .serializers import (
 )
 
 from .models import CustomerProfile
+from django.utils.html import escape
 
 
 User = get_user_model()
@@ -334,6 +335,7 @@ class PublicCustomerProfileAPIView(APIView):
 
 # FORGOT PASSWORD - REQUEST RESET EMAIL
 
+
 class PasswordResetRequestAPIView(APIView):
 
     permission_classes = [AllowAny]
@@ -365,28 +367,196 @@ class PasswordResetRequestAPIView(APIView):
                 settings,
                 'FRONTEND_URL',
                 'http://localhost:5173'
-            )
+            ).rstrip('/')
 
             reset_link = (
                 f'{frontend_url}/reset-password/{uid}/{token}'
             )
 
+            safe_link = escape(reset_link)
+
+            # Plain-text email
             message = (
                 f'Hello {user.username},\n\n'
                 'We received a request to reset your '
                 'Angan Properties password.\n\n'
-                f'Click the link below to reset your password:\n\n'
+                'Click the link below to reset your password:\n\n'
                 f'{reset_link}\n\n'
                 'If you did not request this, you can ignore '
                 'this email.\n\n'
+                'For security reasons, this link expires after '
+                'the configured password-reset timeout.\n\n'
                 'Angan Properties Team'
             )
+
+            # Premium HTML email
+            html_message = f"""
+            <!DOCTYPE html>
+            <html>
+            <body style="
+                margin: 0;
+                padding: 30px 12px;
+                background-color: #f7f5ef;
+                font-family: Arial, sans-serif;
+                color: #252b28;
+            ">
+
+                <div style="
+                    max-width: 560px;
+                    margin: 0 auto;
+                    background: #ffffff;
+                    border-radius: 12px;
+                    overflow: hidden;
+                ">
+
+                    <div style="
+                        background: #173d32;
+                        padding: 35px 25px;
+                        text-align: center;
+                    ">
+                        <h1 style="
+                            margin: 0;
+                            color: #ffffff;
+                            font-size: 32px;
+                            letter-spacing: 2px;
+                        ">
+                            angan.
+                        </h1>
+
+                        <p style="
+                            color: #d5a66b;
+                            font-size: 12px;
+                            letter-spacing: 3px;
+                            margin-bottom: 0;
+                        ">
+                            PROPERTIES
+                        </p>
+                    </div>
+
+                    <div style="padding: 40px 30px;">
+
+                        <p style="font-size: 16px;">
+                            Hello {escape(user.username)},
+                        </p>
+
+                        <h2 style="
+                            color: #173d32;
+                            font-size: 25px;
+                            margin-bottom: 15px;
+                        ">
+                            Reset Your Password
+                        </h2>
+
+                        <p style="
+                            color: #626b65;
+                            font-size: 15px;
+                            line-height: 1.8;
+                        ">
+                            We received a request to reset the
+                            password associated with your
+                            Angan Properties account.
+                        </p>
+
+                        <p style="
+                            color: #626b65;
+                            font-size: 15px;
+                            line-height: 1.8;
+                        ">
+                            Click the button below to create
+                            a new password.
+                        </p>
+
+                        <div style="
+                            text-align: center;
+                            margin: 35px 0;
+                        ">
+                            <a href="{safe_link}" style="
+                                display: inline-block;
+                                background: #173d32;
+                                color: #ffffff;
+                                text-decoration: none;
+                                padding: 16px 32px;
+                                border-radius: 6px;
+                                font-size: 15px;
+                                font-weight: bold;
+                            ">
+                                Reset My Password
+                            </a>
+                        </div>
+
+                        <p style="
+                            color: #858c86;
+                            font-size: 13px;
+                            line-height: 1.7;
+                        ">
+                            If the button doesn't work, copy
+                            and paste this link into your browser:
+                        </p>
+
+                        <p style="
+                            font-size: 12px;
+                            line-height: 1.7;
+                            word-break: break-all;
+                        ">
+                            <a href="{safe_link}" style="
+                                color: #285747;
+                            ">
+                                {safe_link}
+                            </a>
+                        </p>
+
+                        <div style="
+                            border-top: 1px solid #e7e5de;
+                            margin-top: 30px;
+                            padding-top: 20px;
+                        ">
+                            <p style="
+                                color: #858c86;
+                                font-size: 13px;
+                                line-height: 1.7;
+                            ">
+                                If you did not request a password
+                                reset, you can safely ignore
+                                this email. Your password will
+                                remain unchanged.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div style="
+                        background: #f7f5ef;
+                        padding: 22px;
+                        text-align: center;
+                    ">
+                        <p style="
+                            color: #173d32;
+                            font-size: 13px;
+                            margin: 0;
+                        ">
+                            Angan Properties
+                        </p>
+
+                        <p style="
+                            color: #858c86;
+                            font-size: 11px;
+                        ">
+                            Find your place. Find your peace.
+                        </p>
+                    </div>
+
+                </div>
+
+            </body>
+            </html>
+            """
 
             send_mail(
                 subject='Reset Your Angan Properties Password',
                 message=message,
-                from_email=None,
+                from_email=settings.DEFAULT_FROM_EMAIL,
                 recipient_list=[user.email],
+                html_message=html_message,
                 fail_silently=False,
             )
 
@@ -396,7 +566,6 @@ class PasswordResetRequestAPIView(APIView):
                 'a password reset link has been sent.'
             )
         }, status=status.HTTP_200_OK)
-
 
 # FORGOT PASSWORD - CONFIRM NEW PASSWORD
 
@@ -433,7 +602,15 @@ class PasswordResetConfirmAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        if not default_token_generator.check_token(user, token):
+        token_is_valid = default_token_generator.check_token(user, token)
+
+        print("PASSWORD RESET DEBUG")
+        print("User found:", user.pk)
+        print("Token received:", bool(token))
+        print("Token length:", len(token))
+        print("Token valid:", token_is_valid)
+
+        if not token_is_valid:
             return Response(
                 {'error': 'Invalid or expired reset link.'},
                 status=status.HTTP_400_BAD_REQUEST

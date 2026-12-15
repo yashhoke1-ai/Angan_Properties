@@ -23,6 +23,7 @@ import {
 import { Helmet } from 'react-helmet-async';
 
 import PropertyMap from '../components/PropertyMap';
+import './PropertyDetails.css';
 
 function PropertyDetails({ user }) {
   const { id } = useParams();
@@ -36,12 +37,6 @@ function PropertyDetails({ user }) {
 
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  const [message, setMessage] = useState('');
-  const [submitting, setSubmitting] = useState(false);
-  const [enquirySuccess, setEnquirySuccess] = useState('');
-  const [enquiryError, setEnquiryError] = useState('');
-  const [loginRequired, setLoginRequired] = useState(false);
 
   // IMAGE GALLERY STATE
   const [activeImage, setActiveImage] = useState(0);
@@ -293,54 +288,6 @@ function PropertyDetails({ user }) {
     fetchProperty();
   }, [id, user?.id]);
 
-  // SUBMIT ENQUIRY
-  const handleSubmitEnquiry = async (e) => {
-    e.preventDefault();
-
-    setEnquiryError('');
-    setEnquirySuccess('');
-    setLoginRequired(false);
-
-    if (!property.is_available) {
-      setEnquiryError('This property is currently unavailable.');
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      await api.post('bookings/rental-requests/', {
-        property: property.id,
-        message: message.trim(),
-      });
-
-      setEnquirySuccess(
-        'Your enquiry has been sent successfully! You can track its status in My Property Enquiries.'
-      );
-
-      setMessage('');
-    } catch (err) {
-      console.error('Enquiry submission error:', err);
-
-      if (err.response?.status === 401) {
-        setLoginRequired(true);
-        setEnquiryError('Please log in to send an enquiry.');
-      } else if (err.response?.status === 403) {
-        setEnquiryError(
-          'You need to log in to send an enquiry. If you are already logged in, please refresh the page and try again.'
-        );
-        setLoginRequired(true);
-      } else {
-        const errorMessage =
-          err.response?.data?.error ||
-          'Unable to send your enquiry. Please try again.';
-
-        setEnquiryError(errorMessage);
-      }
-    } finally {
-      setSubmitting(false);
-    }
-  };
 
   if (loading) {
     return (
@@ -460,247 +407,136 @@ function PropertyDetails({ user }) {
       <div className="property-details-page">
         <div className="container" style={{ padding: '35px 0 60px' }}>
 
-          {/* BACK BUTTON */}
+
+          {/* PREMIUM BACK BUTTON */}
           <button
+            type="button"
+            className="details-back-button"
             onClick={() => navigate(-1)}
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '10px 18px',
-              border: '1px solid #dce3ec',
-              borderRadius: '8px',
-              background: '#fff',
-              color: '#315f9f',
-              cursor: 'pointer',
-              fontWeight: '600',
-            }}
           >
-            <ArrowLeft size={18} />
-            Back
+            <ArrowLeft size={17} />
+            <span>Back to Properties</span>
           </button>
 
-          {/* PROPERTY HEADING */}
-          <div style={{ marginTop: '28px', marginBottom: '22px' }}>
-            <div style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '10px',
-              marginBottom: '12px',
-            }}>
-              <span style={{
-                background: '#eaf1fb',
-                color: '#315f9f',
-                padding: '6px 13px',
-                borderRadius: '20px',
-                fontSize: '13px',
-                fontWeight: '600',
-              }}>
-                {propertyTypeLabel[property.property_type] ||
-                  property.property_type}
-              </span>
+          {/* PREMIUM PROPERTY HEADING */}
+          <section className="property-heading">
+            <div className="property-heading-top">
+              <div className="property-heading-badges">
+                <span className="property-type-badge">
+                  {propertyTypeLabel[property.property_type] ||
+                    property.property_type}
+                </span>
 
-              <span style={{
-                background: isSale ? '#fff3df' : '#e8f7ef',
-                color: isSale ? '#b66a00' : '#218653',
-                padding: '6px 13px',
-                borderRadius: '20px',
-                fontSize: '13px',
-                fontWeight: '600',
-              }}>
-                {isSale ? 'For Sale' : 'For Rent'}
-              </span>
+                <span className={`property-purpose-badge ${isSale ? 'sale' : 'rent'}`}>
+                  {isSale ? 'For Sale' : 'For Rent'}
+                </span>
+
+                {property.is_available ? (
+                  <span className="property-availability-badge available">
+                    <span className="availability-dot" />
+                    Available
+                  </span>
+                ) : (
+                  <span className="property-availability-badge unavailable">
+                    <span className="availability-dot" />
+                    Unavailable
+                  </span>
+                )}
+              </div>
+
+              <div className="property-heading-rating">
+                <Star size={17} fill="currentColor" />
+                <strong>
+                  {Number(reviewSummary.average_rating || 0).toFixed(1)}
+                </strong>
+                <span>
+                  ({reviewSummary.total_reviews} reviews)
+                </span>
+              </div>
             </div>
 
-            <h1 style={{
-              color: '#243b53',
-              fontSize: 'clamp(26px, 4vw, 36px)',
-              marginBottom: '10px',
-            }}>
+            <h1 className="property-heading-title">
               {property.title}
             </h1>
 
-            <p style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '7px',
-              color: '#64748b',
-            }}>
+            <p className="property-heading-location">
               <MapPin size={18} />
               {property.location}
             </p>
 
-            {/* QUICK PROPERTY RATING */}
-            <div style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '10px',
-              marginTop: '12px',
-              padding: '9px 14px',
-              background: '#fff8e8',
-              border: '1px solid #f5dca5',
-              borderRadius: '8px',
-            }}>
-              <div style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '5px',
-              }}>
-                <Star
-                  size={21}
-                  fill="#f5a623"
-                  color="#f5a623"
-                />
+            <div className="property-heading-divider" />
+          </section>
 
-                <strong style={{
-                  color: '#243b53',
-                  fontSize: '17px',
-                }}>
-                  {Number(reviewSummary.average_rating || 0).toFixed(1)}
-                </strong>
-              </div>
 
-              <span style={{
-                color: '#64748b',
-                fontSize: '14px',
-              }}>
-                ({reviewSummary.total_reviews} reviews)
-              </span>
-            </div>
-          </div>
-
-          {/* PROPERTY IMAGE GALLERY */}
-          <div style={{ marginBottom: '28px' }}>
-            <div style={{
-              position: 'relative',
-              width: '100%',
-              height: 'clamp(240px, 45vw, 480px)',
-              borderRadius: '16px',
-              overflow: 'hidden',
-              background: '#edf1f5',
-            }}>
+          {/* PREMIUM PROPERTY IMAGE GALLERY */}
+          <section className="details-gallery">
+            <div className="details-gallery-main">
               <img
                 src={currentImage}
                 alt={`${property.title} - Image ${activeImage + 1}`}
                 fetchPriority="high"
                 decoding="async"
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                }}
               />
+
+              <div className="gallery-image-overlay">
+                <span>
+                  {isSale ? 'EXCLUSIVE PROPERTY' : 'PROPERTY FOR RENT'}
+                </span>
+              </div>
 
               {propertyImages.length > 1 && (
                 <>
                   <button
                     type="button"
+                    className="gallery-control gallery-previous"
                     onClick={previousImage}
                     aria-label="Previous image"
-                    style={{
-                      position: 'absolute',
-                      top: '50%',
-                      left: '15px',
-                      transform: 'translateY(-50%)',
-                      width: '42px',
-                      height: '42px',
-                      border: 'none',
-                      borderRadius: '50%',
-                      background: 'rgba(255,255,255,0.9)',
-                      color: '#315f9f',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
                   >
                     <ArrowLeft size={22} />
                   </button>
 
                   <button
                     type="button"
+                    className="gallery-control gallery-next"
                     onClick={nextImage}
                     aria-label="Next image"
-                    style={{
-                      position: 'absolute',
-                      top: '50%',
-                      right: '15px',
-                      transform: 'translateY(-50%)',
-                      width: '42px',
-                      height: '42px',
-                      border: 'none',
-                      borderRadius: '50%',
-                      background: 'rgba(255,255,255,0.9)',
-                      color: '#315f9f',
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
                   >
                     <ArrowRight size={22} />
                   </button>
 
-                  <span style={{
-                    position: 'absolute',
-                    bottom: '15px',
-                    right: '15px',
-                    background: 'rgba(0,0,0,0.65)',
-                    color: '#fff',
-                    padding: '7px 12px',
-                    borderRadius: '20px',
-                    fontSize: '13px',
-                  }}>
-                    {activeImage + 1} / {propertyImages.length}
-                  </span>
+                  <div className="gallery-counter">
+                    {String(activeImage + 1).padStart(2, '0')}
+                    <span>/</span>
+                    {String(propertyImages.length).padStart(2, '0')}
+                  </div>
                 </>
               )}
             </div>
 
-            {/* IMAGE THUMBNAILS */}
             {propertyImages.length > 1 && (
-              <div style={{
-                display: 'flex',
-                gap: '12px',
-                overflowX: 'auto',
-                padding: '14px 2px 5px',
-              }}>
+              <div className="gallery-thumbnails">
                 {propertyImages.map((image, index) => (
                   <button
                     key={`${image}-${index}`}
                     type="button"
+                    className={`gallery-thumbnail ${activeImage === index ? 'active' : ''
+                      }`}
                     onClick={() => setActiveImage(index)}
                     aria-label={`View image ${index + 1}`}
-                    style={{
-                      flex: '0 0 100px',
-                      width: '100px',
-                      height: '75px',
-                      padding: 0,
-                      border: activeImage === index
-                        ? '3px solid #315f9f'
-                        : '2px solid #dce3ec',
-                      borderRadius: '8px',
-                      overflow: 'hidden',
-                      cursor: 'pointer',
-                      background: '#edf1f5',
-                    }}
+                    aria-pressed={activeImage === index}
                   >
                     <img
                       src={image}
-                      alt={`Property thumbnail ${index + 1}`}
+                      alt={`Property image ${index + 1}`}
                       loading="lazy"
                       decoding="async"
-                      style={{
-                        width: '100%',
-                        height: '100%',
-                        objectFit: 'cover',
-                      }}
                     />
                   </button>
                 ))}
               </div>
             )}
-          </div>
+          </section>
+
 
           {/* MAIN DETAILS LAYOUT */}
           <div style={{
@@ -710,1060 +546,630 @@ function PropertyDetails({ user }) {
             alignItems: 'start',
           }}>
 
-            {/* LEFT: PROPERTY INFORMATION */}
-            <div style={{
-              background: '#fff',
-              border: '1px solid #e8edf3',
-              borderRadius: '14px',
-              padding: '25px',
-            }}>
-              <h2 style={{
-                color: '#243b53',
-                fontSize: '22px',
-                marginBottom: '22px',
-              }}>
-                Property Overview
-              </h2>
 
-              <div style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(auto-fit, minmax(120px, 1fr))',
-                gap: '20px',
-              }}>
-                <div>
-                  <Home size={22} color="#315f9f" />
-                  <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Property Type
-                  </p>
-                  <strong>
-                    {propertyTypeLabel[property.property_type] ||
-                      property.property_type}
-                  </strong>
+            {/* LEFT: PREMIUM PROPERTY INFORMATION */}
+            <div className="details-overview-card">
+              <div className="details-section-heading">
+                <span className="details-eyebrow">PROPERTY AT A GLANCE</span>
+                <h2>Property Overview</h2>
+              </div>
+
+              <div className="details-specifications-grid">
+                <div className="details-specification">
+                  <div className="details-specification-icon">
+                    <Home size={21} />
+                  </div>
+                  <div>
+                    <span>Property Type</span>
+                    <strong>
+                      {propertyTypeLabel[property.property_type] ||
+                        property.property_type}
+                    </strong>
+                  </div>
                 </div>
 
-                <div>
-                  <Tag size={22} color="#315f9f" />
-                  <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Purpose
-                  </p>
-                  <strong>{isSale ? 'Sale' : 'Rent'}</strong>
+                <div className="details-specification">
+                  <div className="details-specification-icon">
+                    <Tag size={21} />
+                  </div>
+                  <div>
+                    <span>Purpose</span>
+                    <strong>{isSale ? 'Sale' : 'Rent'}</strong>
+                  </div>
                 </div>
 
-                <div>
-                  <Ruler size={22} color="#315f9f" />
-                  <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Area
-                  </p>
-                  <strong>{property.area_sqft} sq. ft.</strong>
+                <div className="details-specification">
+                  <div className="details-specification-icon">
+                    <Ruler size={21} />
+                  </div>
+                  <div>
+                    <span>Built-up Area</span>
+                    <strong>{property.area_sqft} sq. ft.</strong>
+                  </div>
                 </div>
 
                 {!isPlot && (
                   <>
-                    <div>
-                      <BedDouble size={22} color="#315f9f" />
-                      <p style={{ color: '#64748b', marginTop: '8px' }}>
-                        Bedrooms
-                      </p>
-                      <strong>{property.bedrooms}</strong>
+                    <div className="details-specification">
+                      <div className="details-specification-icon">
+                        <BedDouble size={21} />
+                      </div>
+                      <div>
+                        <span>Bedrooms</span>
+                        <strong>{property.bedrooms}</strong>
+                      </div>
                     </div>
 
-                    <div>
-                      <Bath size={22} color="#315f9f" />
-                      <p style={{ color: '#64748b', marginTop: '8px' }}>
-                        Bathrooms
-                      </p>
-                      <strong>{property.bathrooms}</strong>
+                    <div className="details-specification">
+                      <div className="details-specification-icon">
+                        <Bath size={21} />
+                      </div>
+                      <div>
+                        <span>Bathrooms</span>
+                        <strong>{property.bathrooms}</strong>
+                      </div>
                     </div>
                   </>
                 )}
 
-                <div>
-                  {property.is_available ? (
-                    <CheckCircle size={22} color="#218653" />
-                  ) : (
-                    <XCircle size={22} color="#dc4444" />
-                  )}
-                  <p style={{ color: '#64748b', marginTop: '8px' }}>
-                    Availability
-                  </p>
-                  <strong style={{
-                    color: property.is_available ? '#218653' : '#dc4444',
-                  }}>
-                    {property.is_available ? 'Available' : 'Not Available'}
-                  </strong>
+                <div className="details-specification">
+                  <div className="details-specification-icon">
+                    {property.is_available ? (
+                      <CheckCircle size={21} />
+                    ) : (
+                      <XCircle size={21} />
+                    )}
+                  </div>
+                  <div>
+                    <span>Availability</span>
+                    <strong className={
+                      property.is_available
+                        ? 'details-availability-available'
+                        : 'details-availability-unavailable'
+                    }>
+                      {property.is_available ? 'Available' : 'Not Available'}
+                    </strong>
+                  </div>
                 </div>
               </div>
 
-              <hr style={{
-                border: 0,
-                borderTop: '1px solid #e8edf3',
-                margin: '28px 0',
-              }} />
+              <div className="details-overview-divider" />
 
-              <h2 style={{
-                color: '#243b53',
-                fontSize: '22px',
-                marginBottom: '15px',
-              }}>
-                About This Property
-              </h2>
+              <div className="details-description-section">
+                <span className="details-eyebrow">DISCOVER THE SPACE</span>
+                <h2>About This Property</h2>
 
-              <p style={{
-                color: '#64748b',
-                lineHeight: '1.8',
-                whiteSpace: 'pre-line',
-              }}>
-                {property.description || 'No description available.'}
-              </p>
+                <p>
+                  {property.description || 'No description available.'}
+                </p>
+              </div>
             </div>
 
-            {/* RIGHT: PRICE AND ENQUIRY CARD */}
-            <div style={{
-              background: '#fff',
-              border: '1px solid #e8edf3',
-              borderRadius: '14px',
-              padding: '25px',
-              boxShadow: '0 5px 20px rgba(0,0,0,0.04)',
-            }}>
-              <p style={{
-                color: '#64748b',
-                marginBottom: '10px',
-              }}>
-                {isSale ? 'Property Sale Price' : 'Monthly Rent'}
-              </p>
 
-              <h2 style={{
-                color: '#315f9f',
-                fontSize: '30px',
-                marginBottom: '18px',
-              }}>
-                ₹{formatPrice(
-                  isSale ? property.sale_price : property.rent
-                )}
-                {!isSale && (
-                  <span style={{
-                    fontSize: '14px',
-                    color: '#64748b',
-                    fontWeight: '400',
-                  }}>
-                    {' '}/ month
-                  </span>
-                )}
-              </h2>
+            {/* RIGHT: PREMIUM PRICE CARD */}
+            <div className="details-price-card">
+              <span className="details-price-label">
+                {isSale ? 'Asking Price' : 'Monthly Rent'}
+              </span>
 
-              <div style={{
-                background: '#f5f8fc',
-                borderRadius: '9px',
-                padding: '15px',
-                marginBottom: '18px',
-              }}>
-                <p style={{ color: '#64748b', fontSize: '14px' }}>
-                  Interested in this property?
-                </p>
-                <p style={{
-                  color: '#243b53',
-                  fontWeight: '600',
-                  marginTop: '5px',
-                }}>
-                  Send an enquiry to the customer who listed this property.
-                </p>
+              <div className="details-price-amount">
+                {formatPrice(isSale ? property.sale_price : property.rent)}
+                {!isSale && <span className="details-price-period"> / month</span>}
               </div>
 
-              {enquirySuccess && (
-                <div style={{
-                  background: '#e8f7ef',
-                  color: '#218653',
-                  padding: '13px',
-                  borderRadius: '8px',
-                  marginBottom: '18px',
-                  lineHeight: '1.6',
-                  fontSize: '14px',
-                }}>
-                  <strong>Success!</strong>
-                  <p>{enquirySuccess}</p>
-                  <button
-                    type="button"
-                    onClick={() => navigate('/customer-dashboard')}
-                    style={{
-                      marginTop: '10px',
-                      background: '#218653',
-                      color: '#fff',
-                      border: 'none',
-                      padding: '9px 14px',
-                      borderRadius: '6px',
-                      cursor: 'pointer',
-                    }}
-                  >
-                    View My Enquiries
-                  </button>
-                </div>
-              )}
+              <div className="details-price-divider" />
 
-              {enquiryError && (
-                <div style={{
-                  background: '#fff0f0',
-                  color: '#c62828',
-                  padding: '13px',
-                  borderRadius: '8px',
-                  marginBottom: '15px',
-                  fontSize: '14px',
-                  lineHeight: '1.5',
-                }}>
-                  {enquiryError}
+              <div className="details-price-note">
+                <CheckCircle size={17} />
+                <span>
+                  {property.is_available
+                    ? 'This property is available'
+                    : 'Currently unavailable'}
+                </span>
+              </div>
 
-                  {loginRequired && (
-                    <button
-                      type="button"
-                      onClick={() => navigate('/login')}
-                      style={{
-                        display: 'block',
-                        marginTop: '10px',
-                        background: '#315f9f',
-                        color: '#fff',
-                        border: 'none',
-                        padding: '9px 14px',
-                        borderRadius: '6px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      Login
-                    </button>
-                  )}
-                </div>
-              )}
-
-              {property.is_available ? (
-                <form onSubmit={handleSubmitEnquiry}>
-                  <label style={{
-                    display: 'block',
-                    color: '#243b53',
-                    fontWeight: '600',
-                    marginBottom: '9px',
-                  }}>
-                    Your Message
-                  </label>
-
-                  <textarea
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="Hello, I am interested in this property. Please share more details."
-                    rows={5}
-                    style={{
-                      width: '100%',
-                      padding: '12px',
-                      border: '1px solid #dce3ec',
-                      borderRadius: '8px',
-                      resize: 'vertical',
-                      fontSize: '14px',
-                      marginBottom: '15px',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    style={{
-                      width: '100%',
-                      padding: '14px',
-                      background: submitting ? '#94a3b8' : '#315f9f',
-                      color: '#fff',
-                      border: 'none',
-                      borderRadius: '8px',
-                      fontSize: '16px',
-                      fontWeight: '600',
-                      cursor: submitting ? 'not-allowed' : 'pointer',
-                    }}
-                  >
-                    {submitting ? 'Sending Enquiry...' : 'Send Enquiry'}
-                  </button>
-                </form>
+              {Number(user?.id) === Number(property.owner) ? (
+                <button className="details-enquire-button" disabled>
+                  This is Your Listing
+                </button>
               ) : (
-                <p style={{
-                  color: '#dc4444',
-                  fontWeight: '600',
-                }}>
-                  This property is currently unavailable for enquiries.
-                </p>
+                <button
+                  className="details-enquire-button"
+                  disabled={!property.is_available}
+                  onClick={() =>
+                    navigate(`/properties/${property.id}/enquire`)
+                  }
+                >
+                  {property.is_available ? 'Send Enquiry' : 'Currently Unavailable'}
+                  {property.is_available && <ArrowRight size={18} />}
+                </button>
               )}
+
+              <p className="details-price-disclaimer">
+                Connect directly with the customer who listed this property.
+              </p>
             </div>
 
-            {/* CUSTOMER PROFILE SECTION */}
-            <div
-              style={{
-                background: '#ffffff',
-                border: '1px solid #e5e7eb',
-                borderRadius: '12px',
-                padding: '24px',
-                marginTop: '24px',
-                gridColumn: '1 / -1',
-              }}
-            >
-              <h2 style={{ marginBottom: '20px', color: '#243b53' }}>
-                Listed By
-              </h2>
+
+            {/* PREMIUM CUSTOMER PROFILE SECTION */}
+            <section className="details-customer-section">
+              <div className="details-section-heading">
+                <span className="details-eyebrow">THE PROPERTY LISTING</span>
+                <h2>Listed By</h2>
+              </div>
 
               {customerProfileLoading ? (
-                <p>Loading customer profile...</p>
+                <p className="details-profile-message">
+                  Loading customer profile...
+                </p>
               ) : customerProfile?.customer ? (
                 <>
-                  <div
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '16px',
-                      flexWrap: 'wrap',
-                    }}
-                  >
-                    {customerProfile.customer.profile_photo ? (
-                      <img
-                        src={customerProfile.customer.profile_photo}
-                        alt={customerProfile.customer.username}
-                        loading="lazy"
-                        decoding="async"
-                        style={{
-                          width: '75px',
-                          height: '75px',
-                          borderRadius: '50%',
-                          objectFit: 'cover',
-                        }}
-                      />
-                    ) : (
-                      <div
-                        style={{
-                          width: '75px',
-                          height: '75px',
-                          borderRadius: '50%',
-                          background: '#e5e7eb',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          fontSize: '28px',
-                          fontWeight: 'bold',
-                          color: '#374151',
-                        }}
-                      >
-                        {customerProfile.customer.username?.charAt(0).toUpperCase()}
+                  <div className="details-customer-profile">
+                    <div className="details-customer-identity">
+                      {customerProfile.customer.profile_photo ? (
+                        <img
+                          className="details-customer-avatar"
+                          src={customerProfile.customer.profile_photo}
+                          alt={customerProfile.customer.username}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="details-customer-avatar details-customer-avatar-placeholder">
+                          {customerProfile.customer.username?.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+
+                      <div className="details-customer-info">
+                        <span className="details-customer-label">
+                          PROPERTY LISTED BY
+                        </span>
+
+                        <h3>{customerProfile.customer.username}</h3>
+
+                        <p>
+                          Customer on Angan Properties since{' '}
+                          {new Date(customerProfile.member_since).toLocaleDateString(
+                            'en-IN',
+                            { month: 'long', year: 'numeric' }
+                          )}
+                        </p>
+
+                        <span className="details-customer-property-count">
+                          <Home size={15} />
+                          {customerProfile.total_properties} properties listed
+                        </span>
                       </div>
-                    )}
-
-                    <div>
-                      <h3 style={{ margin: '0 0 6px', color: '#243b53' }}>
-                        {customerProfile.customer.username}
-                      </h3>
-
-                      <p style={{ margin: '0', color: '#6b7280' }}>
-                        Customer on Angan Properties since{' '}
-                        {new Date(customerProfile.member_since).toLocaleDateString(
-                          'en-IN',
-                          { month: 'long', year: 'numeric' }
-                        )}
-                      </p>
-
-                      <p style={{ margin: '6px 0 0', color: '#6b7280' }}>
-                        {customerProfile.total_properties} properties listed
-                      </p>
-
-                      <button
-                        type="button"
-                        onClick={() => navigate(`/customers/${property.owner}`)}
-                        style={{
-                          marginTop: '12px',
-                          padding: '10px 18px',
-                          background: '#315f9f',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: '7px',
-                          cursor: 'pointer',
-                          fontWeight: '600',
-                        }}
-                      >
-                        View Customer Profile
-                      </button>
                     </div>
+
+                    <button
+                      type="button"
+                      className="details-customer-profile-button"
+                      onClick={() => navigate(`/customers/${property.owner}`)}
+                    >
+                      View Customer Profile
+                      <ArrowRight size={17} />
+                    </button>
                   </div>
 
                   {customerProfile.properties?.filter(
                     item => item.id !== property.id
                   ).length > 0 && (
-                      <div style={{ marginTop: '24px' }}>
-                        <h3 style={{ color: '#243b53' }}>
-                          Other Properties Listed by This Customer
-                        </h3>
+                      <div className="details-other-properties">
+                        <div className="details-other-properties-heading">
+                          <div>
+                            <span className="details-eyebrow">MORE FROM THIS CUSTOMER</span>
+                            <h3>Other Listed Properties</h3>
+                          </div>
+                        </div>
 
-                        <div
-                          style={{
-                            display: 'grid',
-                            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-                            gap: '16px',
-                            marginTop: '16px',
-                          }}
-                        >
+                        <div className="details-other-properties-grid">
                           {customerProfile.properties
                             .filter(item => item.id !== property.id)
                             .map(item => (
-                              <div
+                              <article
                                 key={item.id}
+                                className="details-other-property-card"
                                 onClick={() => navigate(`/properties/${item.id}`)}
-                                style={{
-                                  border: '1px solid #e5e7eb',
-                                  borderRadius: '10px',
-                                  overflow: 'hidden',
-                                  cursor: 'pointer',
+                                role="button"
+                                tabIndex={0}
+                                onKeyDown={(e) => {
+                                  if (e.key === 'Enter' || e.key === ' ') {
+                                    e.preventDefault();
+                                    navigate(`/properties/${item.id}`);
+                                  }
                                 }}
                               >
-                                {item.image && (
+                                {item.image ? (
                                   <img
                                     src={item.image}
                                     alt={item.title}
                                     loading="lazy"
                                     decoding="async"
-                                    style={{
-                                      width: '100%',
-                                      height: '150px',
-                                      objectFit: 'cover',
-                                    }}
                                   />
+                                ) : (
+                                  <div className="details-other-property-placeholder">
+                                    <Home size={30} />
+                                  </div>
                                 )}
 
-                                <div style={{ padding: '12px' }}>
-                                  <h4 style={{ margin: '0 0 6px' }}>
-                                    {item.title}
-                                  </h4>
+                                <div className="details-other-property-content">
+                                  <h4>{item.title}</h4>
 
-                                  <p style={{ margin: '0', color: '#6b7280' }}>
-                                    <MapPin size={14} /> {item.location}
+                                  <p>
+                                    <MapPin size={14} />
+                                    {item.location}
                                   </p>
+
+                                  <span>View Property <ArrowRight size={14} /></span>
                                 </div>
-                              </div>
+                              </article>
                             ))}
                         </div>
                       </div>
                     )}
                 </>
               ) : (
-                <p style={{ color: '#64748b' }}>
+                <p className="details-profile-message">
                   Customer profile is currently unavailable.
                 </p>
               )}
-            </div>
+            </section>
 
-            {/* PROPERTY REVIEWS AND RATINGS */}
-            <div style={{
-              background: '#fff',
-              border: '1px solid #e8edf3',
-              borderRadius: '14px',
-              padding: '25px',
-              marginTop: '28px',
-              gridColumn: '1 / -1',
-            }}>
-              <h2 style={{
-                color: '#243b53',
-                fontSize: '23px',
-                marginBottom: '18px',
-              }}>
-                Customer Reviews
-              </h2>
+
+
+            {/* PREMIUM PROPERTY REVIEWS AND RATINGS */}
+            <section className="details-reviews-section">
+
+              <div className="details-section-heading">
+                <span className="details-eyebrow">CUSTOMER EXPERIENCES</span>
+                <h2>Reviews & Ratings</h2>
+                <p>Discover what customers say about this property.</p>
+              </div>
 
               {/* RATING SUMMARY */}
-              <div style={{
-                background: '#f5f8fc',
-                borderRadius: '10px',
-                padding: '20px',
-                marginBottom: '25px',
-              }}>
-                <div style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '12px',
-                  flexWrap: 'wrap',
-                }}>
-                  <span style={{
-                    fontSize: '36px',
-                    fontWeight: '700',
-                    color: '#243b53',
-                  }}>
+              <div className="details-rating-summary">
+
+                <div className="details-rating-overall">
+                  <strong className="details-rating-number">
                     {Number(reviewSummary.average_rating || 0).toFixed(1)}
-                  </span>
+                  </strong>
 
-                  <div>
-                    <div style={{
-                      display: 'flex',
-                      color: '#f5a623',
-                    }}>
-                      {[1, 2, 3, 4, 5].map((star) => (
-                        <Star
-                          key={star}
-                          size={20}
-                          fill={
-                            star <= Math.round(reviewSummary.average_rating)
-                              ? '#f5a623'
-                              : 'none'
-                          }
-                          color="#f5a623"
-                        />
-                      ))}
-                    </div>
-
-                    <p style={{
-                      color: '#64748b',
-                      fontSize: '14px',
-                      marginTop: '5px',
-                    }}>
-                      Based on {reviewSummary.total_reviews} reviews
-                    </p>
+                  <div className="details-rating-stars">
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <Star
+                        key={star}
+                        size={20}
+                        fill={
+                          star <= Math.round(reviewSummary.average_rating)
+                            ? 'currentColor'
+                            : 'none'
+                        }
+                      />
+                    ))}
                   </div>
+
+                  <span>
+                    Based on {reviewSummary.total_reviews} reviews
+                  </span>
                 </div>
 
-                {/* STAR RATING BREAKDOWN */}
-                <div style={{
-                  marginTop: '22px',
-                  paddingTop: '18px',
-                  borderTop: '1px solid #e2e8f0',
-                }}>
+                <div className="details-rating-breakdown">
                   {ratingBreakdown.map((item) => (
-                    <div
-                      key={item.star}
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '12px',
-                        marginBottom: '12px',
-                      }}
-                    >
-                      <span style={{
-                        width: '48px',
-                        color: '#243b53',
-                        fontSize: '14px',
-                        fontWeight: '600',
-                      }}>
-                        {item.star} star
-                      </span>
+                    <div className="details-rating-row" key={item.star}>
+                      <span>{item.star} star</span>
 
-                      <div style={{
-                        flex: 1,
-                        height: '10px',
-                        background: '#e2e8f0',
-                        borderRadius: '10px',
-                        overflow: 'hidden',
-                      }}>
-                        <div style={{
-                          width: `${item.percentage}%`,
-                          height: '100%',
-                          background: '#f5a623',
-                          borderRadius: '10px',
-                          transition: 'width 0.3s ease',
-                        }} />
+                      <div className="details-rating-track">
+                        <div
+                          className="details-rating-fill"
+                          style={{ width: `${item.percentage}%` }}
+                        />
                       </div>
 
-                      <span style={{
-                        width: '25px',
-                        textAlign: 'right',
-                        color: '#64748b',
-                        fontSize: '14px',
-                      }}>
+                      <span className="details-rating-count">
                         {item.count}
                       </span>
                     </div>
                   ))}
                 </div>
+
               </div>
 
               {/* WRITE A REVIEW */}
-              <h3 style={{
-                color: '#243b53',
-                marginBottom: '15px',
-              }}>
-                Write a Review
-              </h3>
+              <div className="details-write-review">
+                <h3>Share Your Experience</h3>
+                <p>Your feedback helps other customers make informed decisions.</p>
 
-              <form onSubmit={handleSubmitReview}>
-                <label style={{
-                  display: 'block',
-                  color: '#243b53',
-                  fontWeight: '600',
-                  marginBottom: '10px',
-                }}>
-                  Your Rating
-                </label>
+                <form onSubmit={handleSubmitReview}>
 
-                <div style={{
-                  display: 'flex',
-                  gap: '8px',
-                  marginBottom: '18px',
-                }}>
-                  {[1, 2, 3, 4, 5].map((star) => (
-                    <button
-                      key={star}
-                      type="button"
-                      onClick={() => setReviewRating(star)}
-                      aria-label={`Rate ${star} out of 5 stars`}
-                      style={{
-                        border: 'none',
-                        background: 'transparent',
-                        padding: '3px',
-                        cursor: 'pointer',
-                      }}
-                    >
-                      <Star
-                        size={30}
-                        fill={star <= reviewRating ? '#f5a623' : 'none'}
-                        color="#f5a623"
-                      />
-                    </button>
-                  ))}
-                </div>
+                  <label className="details-review-label">
+                    Your Rating
+                  </label>
 
-                <label style={{
-                  display: 'block',
-                  color: '#243b53',
-                  fontWeight: '600',
-                  marginBottom: '9px',
-                }}>
-                  Your Experience
-                </label>
-
-                <textarea
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  placeholder="Share your experience with this property..."
-                  rows={4}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    border: '1px solid #dce3ec',
-                    borderRadius: '8px',
-                    resize: 'vertical',
-                    boxSizing: 'border-box',
-                    fontSize: '14px',
-                    marginBottom: '15px',
-                  }}
-                />
-
-                {reviewError && (
-                  <p style={{
-                    color: '#c62828',
-                    background: '#fff0f0',
-                    padding: '12px',
-                    borderRadius: '8px',
-                    marginBottom: '12px',
-                  }}>
-                    {reviewError}
-
-                    {reviewError.includes('log in') && (
+                  <div className="details-review-star-picker">
+                    {[1, 2, 3, 4, 5].map((star) => (
                       <button
+                        key={star}
                         type="button"
-                        onClick={() => navigate('/login')}
-                        style={{
-                          display: 'block',
-                          marginTop: '8px',
-                          padding: '8px 14px',
-                          background: '#315f9f',
-                          color: '#fff',
-                          border: 'none',
-                          borderRadius: '6px',
-                          cursor: 'pointer',
-                        }}
+                        onClick={() => setReviewRating(star)}
+                        aria-label={`Rate ${star} out of 5 stars`}
+                        aria-pressed={reviewRating === star}
                       >
-                        Login
+                        <Star
+                          size={29}
+                          fill={star <= reviewRating ? 'currentColor' : 'none'}
+                        />
                       </button>
-                    )}
-                  </p>
-                )}
+                    ))}
+                  </div>
 
-                {reviewSuccess && (
-                  <p style={{
-                    color: '#218653',
-                    background: '#e8f7ef',
-                    padding: '12px',
-                    borderRadius: '8px',
-                    marginBottom: '12px',
-                  }}>
-                    {reviewSuccess}
-                  </p>
-                )}
+                  <label className="details-review-label" htmlFor="review-comment">
+                    Your Experience
+                  </label>
 
-                <button
-                  type="submit"
-                  disabled={reviewSubmitting}
-                  style={{
-                    background: '#315f9f',
-                    color: '#fff',
-                    border: 'none',
-                    borderRadius: '8px',
-                    padding: '12px 22px',
-                    fontWeight: '600',
-                    cursor: reviewSubmitting ? 'not-allowed' : 'pointer',
-                    opacity: reviewSubmitting ? 0.7 : 1,
-                  }}
-                >
-                  {reviewSubmitting ? 'Submitting...' : 'Submit Review'}
-                </button>
-              </form>
+                  <textarea
+                    id="review-comment"
+                    className="details-review-textarea"
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    placeholder="Share your experience with this property..."
+                    rows={4}
+                  />
 
-              <hr style={{
-                border: 0,
-                borderTop: '1px solid #e8edf3',
-                margin: '28px 0',
-              }} />
+                  {reviewError && (
+                    <div className="details-review-error">
+                      {reviewError}
+
+                      {reviewError.includes('log in') && (
+                        <button
+                          type="button"
+                          onClick={() => navigate('/login')}
+                        >
+                          Login
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {reviewSuccess && (
+                    <div className="details-review-success">
+                      {reviewSuccess}
+                    </div>
+                  )}
+
+                  <button
+                    type="submit"
+                    className="details-review-submit"
+                    disabled={reviewSubmitting}
+                  >
+                    {reviewSubmitting ? 'Submitting...' : 'Submit Review'}
+                    {!reviewSubmitting && <ArrowRight size={17} />}
+                  </button>
+
+                </form>
+              </div>
+
+              <div className="details-reviews-divider" />
 
               {/* ALL REVIEWS */}
-              <h3 style={{
-                color: '#243b53',
-                marginBottom: '20px',
-              }}>
-                All Reviews ({reviews.length})
-              </h3>
+              <div className="details-all-reviews">
 
-              {/* REVIEW ACTION ERROR */}
-              {reviewActionError && editingReviewId === null && (
-                <p style={{
-                  color: '#c62828',
-                  background: '#fff0f0',
-                  padding: '12px',
-                  borderRadius: '8px',
-                  marginBottom: '15px',
-                }}>
-                  {reviewActionError}
-                </p>
-              )}
+                <div className="details-all-reviews-heading">
+                  <h3>Customer Feedback</h3>
+                  <span>{reviews.length} reviews</span>
+                </div>
 
-              {reviews.length === 0 ? (
-                <p style={{ color: '#64748b' }}>
-                  No reviews yet. Be the first to review this property!
-                </p>
-              ) : (
-                <div>
-                  {reviews.map((review) => {
-                    const isOwnReview =
-                      user?.id != null &&
-                      Number(review.user_id) === Number(user.id);
+                {reviewActionError && editingReviewId === null && (
+                  <div className="details-review-error">
+                    {reviewActionError}
+                  </div>
+                )}
 
-                    const isEditing = editingReviewId === review.id;
+                {reviews.length === 0 ? (
+                  <div className="details-no-reviews">
+                    <Star size={30} />
+                    <h4>No Reviews Yet</h4>
+                    <p>Be the first to share your experience with this property.</p>
+                  </div>
+                ) : (
+                  <div className="details-review-list">
 
-                    return (
-                      <div
-                        key={review.id}
-                        style={{
-                          padding: '18px 0',
-                          borderBottom: '1px solid #e8edf3',
-                        }}
-                      >
-                        {/* REVIEW HEADER */}
-                        <div style={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          flexWrap: 'wrap',
-                          gap: '10px',
-                        }}>
-                          <div style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: '8px',
-                            flexWrap: 'wrap',
-                          }}>
-                            <strong style={{ color: '#243b53' }}>
-                              {review.user}
-                            </strong>
+                    {reviews.map((review) => {
+                      const isOwnReview =
+                        user?.id != null &&
+                        Number(review.user_id) === Number(user.id);
+
+                      const isEditing = editingReviewId === review.id;
+
+                      return (
+                        <article className="details-review-card" key={review.id}>
+
+                          {/* REVIEW HEADER */}
+                          <div className="details-review-header">
+
+                            <div className="details-review-customer">
+                              <div className="details-review-avatar">
+                                {review.user?.charAt(0).toUpperCase() || 'C'}
+                              </div>
+
+                              <div>
+                                <strong>{review.user}</strong>
+
+                                <span className="details-review-date">
+                                  {new Date(review.created_at).toLocaleDateString('en-IN')}
+                                </span>
+                              </div>
+                            </div>
 
                             {review.verified && (
-                              <span style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '4px',
-                                padding: '4px 8px',
-                                background: '#e8f7ef',
-                                color: '#218653',
-                                borderRadius: '20px',
-                                fontSize: '11px',
-                                fontWeight: '600',
-                              }}>
-                                <CheckCircle size={13} />
+                              <span className="details-verified-badge">
+                                <CheckCircle size={14} />
                                 Verified Enquiry
                               </span>
                             )}
+
                           </div>
 
-                          <span style={{
-                            color: '#64748b',
-                            fontSize: '13px',
-                          }}>
-                            {new Date(review.created_at).toLocaleDateString('en-IN')}
-                          </span>
-                        </div>
-
-                        {/* REVIEW STARS */}
-                        {!isEditing && (
-                          <div style={{
-                            display: 'flex',
-                            gap: '3px',
-                            margin: '9px 0',
-                          }}>
-                            {[1, 2, 3, 4, 5].map((star) => (
-                              <Star
-                                key={star}
-                                size={17}
-                                fill={star <= review.rating ? '#f5a623' : 'none'}
-                                color="#f5a623"
-                              />
-                            ))}
-                          </div>
-                        )}
-
-                        {/* NORMAL REVIEW COMMENT */}
-                        {!isEditing && review.comment && (
-                          <p style={{
-                            color: '#64748b',
-                            lineHeight: '1.7',
-                          }}>
-                            {review.comment}
-                          </p>
-                        )}
-
-                        {/* EDIT AND DELETE BUTTONS */}
-                        {isOwnReview && !isEditing && (
-                          <div style={{
-                            display: 'flex',
-                            gap: '10px',
-                            marginTop: '14px',
-                          }}>
-                            <button
-                              type="button"
-                              onClick={() => handleEditReview(review)}
-                              disabled={reviewActionLoading}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                padding: '8px 14px',
-                                background: '#eaf1fb',
-                                color: '#315f9f',
-                                border: 'none',
-                                borderRadius: '7px',
-                                cursor: reviewActionLoading ? 'not-allowed' : 'pointer',
-                                fontWeight: '600',
-                              }}
-                            >
-                              <Pencil size={15} />
-                              Edit
-                            </button>
-
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteReview(review.id)}
-                              disabled={reviewActionLoading}
-                              style={{
-                                display: 'flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                padding: '8px 14px',
-                                background: '#fff0f0',
-                                color: '#c62828',
-                                border: 'none',
-                                borderRadius: '7px',
-                                cursor: reviewActionLoading ? 'not-allowed' : 'pointer',
-                                fontWeight: '600',
-                              }}
-                            >
-                              <Trash2 size={15} />
-                              Delete
-                            </button>
-                          </div>
-                        )}
-
-                        {/* INLINE EDIT FORM */}
-                        {isEditing && (
-                          <div style={{
-                            marginTop: '15px',
-                            padding: '18px',
-                            background: '#f5f8fc',
-                            borderRadius: '10px',
-                          }}>
-                            <h4 style={{
-                              color: '#243b53',
-                              marginBottom: '12px',
-                            }}>
-                              Edit Your Review
-                            </h4>
-
-                            <label style={{
-                              display: 'block',
-                              color: '#243b53',
-                              fontWeight: '600',
-                              marginBottom: '10px',
-                            }}>
-                              Update Rating
-                            </label>
-
-                            <div style={{
-                              display: 'flex',
-                              gap: '8px',
-                              marginBottom: '18px',
-                            }}>
+                          {/* REVIEW RATING */}
+                          {!isEditing && (
+                            <div className="details-review-stars">
                               {[1, 2, 3, 4, 5].map((star) => (
-                                <button
+                                <Star
                                   key={star}
-                                  type="button"
-                                  onClick={() => setEditReviewRating(star)}
-                                  aria-label={`Change rating to ${star} stars`}
-                                  style={{
-                                    border: 'none',
-                                    background: 'transparent',
-                                    padding: '3px',
-                                    cursor: 'pointer',
-                                  }}
-                                >
-                                  <Star
-                                    size={28}
-                                    fill={
-                                      star <= editReviewRating
-                                        ? '#f5a623'
-                                        : 'none'
-                                    }
-                                    color="#f5a623"
-                                  />
-                                </button>
+                                  size={17}
+                                  fill={star <= review.rating ? 'currentColor' : 'none'}
+                                />
                               ))}
                             </div>
+                          )}
 
-                            <label style={{
-                              display: 'block',
-                              color: '#243b53',
-                              fontWeight: '600',
-                              marginBottom: '9px',
-                            }}>
-                              Update Comment
-                            </label>
+                          {/* REVIEW COMMENT */}
+                          {!isEditing && review.comment && (
+                            <p className="details-review-comment">
+                              {review.comment}
+                            </p>
+                          )}
 
-                            <textarea
-                              value={editReviewComment}
-                              onChange={(e) =>
-                                setEditReviewComment(e.target.value)
-                              }
-                              placeholder="Update your experience..."
-                              rows={4}
-                              style={{
-                                width: '100%',
-                                padding: '12px',
-                                border: '1px solid #dce3ec',
-                                borderRadius: '8px',
-                                resize: 'vertical',
-                                boxSizing: 'border-box',
-                                fontSize: '14px',
-                                marginBottom: '12px',
-                              }}
-                            />
+                          {/* EDIT AND DELETE */}
+                          {isOwnReview && !isEditing && (
+                            <div className="details-review-actions">
 
-                            {reviewActionError && (
-                              <p style={{
-                                color: '#c62828',
-                                background: '#fff0f0',
-                                padding: '10px',
-                                borderRadius: '7px',
-                                marginBottom: '12px',
-                              }}>
-                                {reviewActionError}
-                              </p>
-                            )}
-
-                            <div style={{
-                              display: 'flex',
-                              gap: '10px',
-                              flexWrap: 'wrap',
-                            }}>
                               <button
                                 type="button"
-                                onClick={() => handleUpdateReview(review.id)}
+                                onClick={() => handleEditReview(review)}
                                 disabled={reviewActionLoading}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '7px',
-                                  padding: '10px 16px',
-                                  background: '#315f9f',
-                                  color: '#fff',
-                                  border: 'none',
-                                  borderRadius: '7px',
-                                  cursor: reviewActionLoading ? 'not-allowed' : 'pointer',
-                                  fontWeight: '600',
-                                  opacity: reviewActionLoading ? 0.7 : 1,
-                                }}
+                                className="details-review-edit-button"
                               >
-                                <Save size={16} />
-                                {reviewActionLoading ? 'Saving...' : 'Save Changes'}
+                                <Pencil size={15} />
+                                Edit Review
                               </button>
 
                               <button
                                 type="button"
-                                onClick={handleCancelEdit}
+                                onClick={() => handleDeleteReview(review.id)}
                                 disabled={reviewActionLoading}
-                                style={{
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  gap: '7px',
-                                  padding: '10px 16px',
-                                  background: '#e2e8f0',
-                                  color: '#334155',
-                                  border: 'none',
-                                  borderRadius: '7px',
-                                  cursor: reviewActionLoading ? 'not-allowed' : 'pointer',
-                                  fontWeight: '600',
-                                }}
+                                className="details-review-delete-button"
                               >
-                                <X size={16} />
-                                Cancel
+                                <Trash2 size={15} />
+                                Delete
                               </button>
+
                             </div>
-                          </div>
-                        )}
-                      </div>
-                    );
-                  })}
+                          )}
+
+                          {/* INLINE EDIT FORM */}
+                          {isEditing && (
+                            <div className="details-review-edit-form">
+
+                              <h4>Edit Your Review</h4>
+
+                              <label className="details-review-label">
+                                Update Rating
+                              </label>
+
+                              <div className="details-review-star-picker">
+                                {[1, 2, 3, 4, 5].map((star) => (
+                                  <button
+                                    key={star}
+                                    type="button"
+                                    onClick={() => setEditReviewRating(star)}
+                                    aria-label={`Change rating to ${star} stars`}
+                                  >
+                                    <Star
+                                      size={27}
+                                      fill={star <= editReviewRating ? 'currentColor' : 'none'}
+                                    />
+                                  </button>
+                                ))}
+                              </div>
+
+                              <label
+                                className="details-review-label"
+                                htmlFor={`edit-review-${review.id}`}
+                              >
+                                Update Comment
+                              </label>
+
+                              <textarea
+                                id={`edit-review-${review.id}`}
+                                className="details-review-textarea"
+                                value={editReviewComment}
+                                onChange={(e) => setEditReviewComment(e.target.value)}
+                                placeholder="Update your experience..."
+                                rows={4}
+                              />
+
+                              {reviewActionError && (
+                                <div className="details-review-error">
+                                  {reviewActionError}
+                                </div>
+                              )}
+
+                              <div className="details-review-edit-actions">
+
+                                <button
+                                  type="button"
+                                  onClick={() => handleUpdateReview(review.id)}
+                                  disabled={reviewActionLoading}
+                                  className="details-review-submit"
+                                >
+                                  <Save size={16} />
+                                  {reviewActionLoading ? 'Saving...' : 'Save Changes'}
+                                </button>
+
+                                <button
+                                  type="button"
+                                  onClick={handleCancelEdit}
+                                  disabled={reviewActionLoading}
+                                  className="details-review-cancel"
+                                >
+                                  <X size={16} />
+                                  Cancel
+                                </button>
+
+                              </div>
+
+                            </div>
+                          )}
+
+                        </article>
+                      );
+                    })}
+
+                  </div>
+                )}
+
+              </div>
+            </section>
+
+          </div>
+
+          {/* PREMIUM PROPERTY LOCATION MAP */}
+          <section className="details-location-section">
+            <div className="details-section-heading">
+              <span className="details-eyebrow">EXPLORE THE NEIGHBOURHOOD</span>
+              <h2>Property Location</h2>
+              <p className="details-location-address">
+                <MapPin size={17} />
+                {property.location}
+              </p>
+            </div>
+
+            <div className="details-location-map-container">
+              {property.latitude != null &&
+                property.latitude !== '' &&
+                property.longitude != null &&
+                property.longitude !== '' ? (
+                <PropertyMap properties={[property]} />
+              ) : (
+                <div className="details-map-unavailable">
+                  <MapPin size={28} />
+                  <p>Map location is not available for this property.</p>
                 </div>
               )}
             </div>
-          </div>
-          {/* PROPERTY LOCATION MAP */}
-          <div style={{
-            marginTop: '30px',
-            background: '#ffffff',
-            border: '1px solid #e8edf3',
-            borderRadius: '14px',
-            padding: '25px',
-          }}>
-            <h2 style={{
-              color: '#243b53',
-              fontSize: '22px',
-              marginBottom: '10px',
-            }}>
-              Property Location
-            </h2>
+          </section>
 
-            <p style={{
-              color: '#64748b',
-              marginBottom: '18px',
-            }}>
-              {property.location}
-            </p>
-
-            {property.latitude != null &&
-              property.latitude !== '' &&
-              property.longitude != null &&
-              property.longitude !== '' ? (
-              <PropertyMap properties={[property]} />
-            ) : (
-              <p style={{
-                padding: '25px',
-                background: '#f8fafc',
-                borderRadius: '8px',
-                color: '#64748b',
-                textAlign: 'center',
-              }}>
-                Map location is not available for this property.
-              </p>
-            )}
-          </div>
         </div>
       </div>
     </>

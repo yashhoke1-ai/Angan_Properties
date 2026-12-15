@@ -10,9 +10,15 @@ import {
     MessageSquare,
     LogOut,
     Camera,
-    Bell
+    Bell,
+    Menu,
+    X,
+    Plus,
+    ArrowRight
 } from 'lucide-react';
+
 import api from '../services/api';
+import './Navbar.css';
 
 function Navbar({ user, setUser }) {
     const navigate = useNavigate();
@@ -20,6 +26,7 @@ function Navbar({ user, setUser }) {
 
     const [menuOpen, setMenuOpen] = useState(false);
     const [notificationsOpen, setNotificationsOpen] = useState(false);
+    const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
     const [notifications, setNotifications] = useState([]);
     const [unreadCount, setUnreadCount] = useState(0);
     const [uploading, setUploading] = useState(false);
@@ -75,6 +82,18 @@ function Navbar({ user, setUser }) {
         user?.avatar ||
         null;
 
+    const dashboardPath =
+        user?.role === 'admin'
+            ? '/admin-dashboard'
+            : '/customer-dashboard';
+
+    // CLOSE ALL MENUS
+    const closeMenus = () => {
+        setMenuOpen(false);
+        setNotificationsOpen(false);
+        setMobileMenuOpen(false);
+    };
+
     // MARK ONE NOTIFICATION AS READ
     const handleMarkRead = async (notificationId) => {
         try {
@@ -119,12 +138,11 @@ function Navbar({ user, setUser }) {
         try {
             await api.post('accounts/logout/');
             setUser(null);
-            setMenuOpen(false);
-            setNotificationsOpen(false);
+            closeMenus();
             navigate('/');
             alert('Logged out successfully!');
-        } catch (err) {
-            console.error('Logout error:', err);
+        } catch (error) {
+            console.error('Logout error:', error);
             alert('Unable to log out. Please try again.');
         }
     };
@@ -185,7 +203,7 @@ function Navbar({ user, setUser }) {
 
     // SCROLL TO HOMEPAGE SECTION
     const scrollToSection = (sectionId) => {
-        setMenuOpen(false);
+        closeMenus();
 
         if (location.pathname !== '/') {
             navigate(`/#${sectionId}`);
@@ -197,471 +215,420 @@ function Navbar({ user, setUser }) {
         });
     };
 
-    // CUSTOMER DASHBOARD ROUTING
-    const dashboardPath =
-        user?.role === 'admin'
-            ? '/admin-dashboard'
-            : '/customer-dashboard';
-
     const formatNotificationDate = (date) => {
+        if (!date) return '';
+
         return new Date(date).toLocaleString();
     };
 
+    const navigateTo = (path) => {
+        closeMenus();
+        navigate(path);
+    };
+
     return (
-        <nav className="navbar">
-            <div className="container nav-content">
+        <header className="angan-header">
+            <nav className="navbar navbar-floating">
+                <div className="container nav-content">
 
-                {/* LOGO */}
-                <Link to="/" className="logo">
-                    <Home size={27} />
-                    <span>
-                        Angan
-                        <span className="logo-light"> Properties</span>
-                    </span>
-                </Link>
-
-                {/* NAVIGATION LINKS */}
-                <div className="nav-links">
-                    <Link to="/">Home</Link>
-
-                    <button
-                        type="button"
-                        onClick={() => scrollToSection('properties')}
+                    {/* BRAND LOGO */}
+                    <Link
+                        to="/"
+                        className="logo"
+                        onClick={closeMenus}
+                        aria-label="Angan Properties home"
                     >
-                        Properties
-                    </button>
+                        <span className="logo-mark">
+                            <Home size={22} strokeWidth={1.8} />
+                        </span>
 
-                    <button
-                        type="button"
-                        onClick={() => scrollToSection('about')}
-                    >
-                        About Us
-                    </button>
+                        <span className="logo-name">
+                            <span className="logo-main">Angan</span>
+                            <span className="logo-light">Properties</span>
+                        </span>
+                    </Link>
 
-                    <button
-                        type="button"
-                        onClick={() => scrollToSection('contact')}
-                    >
-                        Contact
-                    </button>
-                </div>
+                    {/* DESKTOP NAVIGATION */}
+                    <div className="nav-links">
+                        <Link
+                            to="/"
+                            className={location.pathname === '/' ? 'nav-link active' : 'nav-link'}
+                        >
+                            Home
+                        </Link>
 
-                {/* POST PROPERTY */}
-                {user?.role !== 'admin' && (
-                    <button
-                        className="post-property-btn"
-                        onClick={() => navigate(user ? '/add-property' : '/login')}
-                    >
-                        + Post Property
-                    </button>
-                )}
+                        <button
+                            type="button"
+                            className="nav-link"
+                            onClick={() => scrollToSection('properties')}
+                        >
+                            Properties
+                        </button>
 
-                {/* ACCOUNT SECTION */}
-                <div className="nav-buttons">
+                        <button
+                            type="button"
+                            className="nav-link"
+                            onClick={() => scrollToSection('about')}
+                        >
+                            About Us
+                        </button>
 
-                    {!user ? (
-                        <>
+                        <button
+                            type="button"
+                            className="nav-link"
+                            onClick={() => scrollToSection('contact')}
+                        >
+                            Contact
+                        </button>
+                    </div>
+
+                    {/* DESKTOP ACTIONS */}
+                    <div className="nav-actions">
+
+                        {user?.role !== 'admin' && (
                             <button
-                                className="login-btn"
-                                onClick={() => navigate('/login')}
+                                type="button"
+                                className="post-property-btn"
+                                onClick={() => navigateTo(user ? '/add-property' : '/login')}
                             >
-                                Login
+                                <Plus size={17} />
+                                <span>Post Property</span>
                             </button>
+                        )}
 
-                            <button
-                                className="register-btn"
-                                onClick={() => navigate('/register')}
-                            >
-                                Register
-                            </button>
-                        </>
-                    ) : (
-                        <>
-
-                            {/* NOTIFICATION BELL */}
-                            <div style={{ position: 'relative' }}>
+                        {!user ? (
+                            <div className="guest-actions">
                                 <button
                                     type="button"
-                                    aria-label="Notifications"
-                                    onClick={() => {
-                                        setNotificationsOpen(!notificationsOpen);
-                                        setMenuOpen(false);
-                                    }}
-                                    style={{
-                                        position: 'relative',
-                                        border: '1px solid #e2e8f0',
-                                        background: 'white',
-                                        borderRadius: '50%',
-                                        width: '42px',
-                                        height: '42px',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        cursor: 'pointer',
-                                        color: '#334155'
-                                    }}
+                                    className="login-btn"
+                                    onClick={() => navigateTo('/login')}
                                 >
-                                    <Bell size={21} />
-
-                                    {unreadCount > 0 && (
-                                        <span style={{
-                                            position: 'absolute',
-                                            top: '-5px',
-                                            right: '-5px',
-                                            background: '#dc2626',
-                                            color: 'white',
-                                            borderRadius: '20px',
-                                            minWidth: '19px',
-                                            height: '19px',
-                                            padding: '0 4px',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            fontSize: '11px',
-                                            fontWeight: '700'
-                                        }}>
-                                            {unreadCount > 99 ? '99+' : unreadCount}
-                                        </span>
-                                    )}
+                                    Login
                                 </button>
 
-                                {/* NOTIFICATION DROPDOWN */}
-                                {notificationsOpen && (
-                                    <div style={{
-                                        position: 'absolute',
-                                        top: '52px',
-                                        right: 0,
-                                        width: '340px',
-                                        maxWidth: '90vw',
-                                        background: 'white',
-                                        border: '1px solid #e2e8f0',
-                                        borderRadius: '12px',
-                                        boxShadow: '0 8px 25px rgba(0,0,0,0.12)',
-                                        zIndex: 1100,
-                                        overflow: 'hidden'
-                                    }}>
-                                        <div style={{
-                                            display: 'flex',
-                                            justifyContent: 'space-between',
-                                            alignItems: 'center',
-                                            padding: '14px',
-                                            borderBottom: '1px solid #e2e8f0'
-                                        }}>
-                                            <strong style={{
-                                                fontSize: '16px',
-                                                color: '#1e293b'
-                                            }}>
-                                                Notifications
-                                            </strong>
-
-                                            {unreadCount > 0 && (
-                                                <button
-                                                    type="button"
-                                                    onClick={handleMarkAllRead}
-                                                    style={{
-                                                        border: 'none',
-                                                        background: 'none',
-                                                        color: '#315f9f',
-                                                        cursor: 'pointer',
-                                                        fontSize: '12px',
-                                                        fontWeight: '600'
-                                                    }}
-                                                >
-                                                    Mark all as read
-                                                </button>
-                                            )}
-                                        </div>
-
-                                        <div style={{
-                                            maxHeight: '380px',
-                                            overflowY: 'auto'
-                                        }}>
-                                            {notifications.length === 0 ? (
-                                                <div style={{
-                                                    padding: '30px 15px',
-                                                    textAlign: 'center',
-                                                    color: '#64748b',
-                                                    fontSize: '14px'
-                                                }}>
-                                                    <Bell
-                                                        size={28}
-                                                        style={{
-                                                            marginBottom: '8px',
-                                                            color: '#94a3b8'
-                                                        }}
-                                                    />
-                                                    <p>No notifications yet.</p>
-                                                </div>
-                                            ) : (
-                                                notifications.map(notification => (
-                                                    <div
-                                                        key={notification.id}
-                                                        style={{
-                                                            padding: '13px',
-                                                            borderBottom: '1px solid #f1f5f9',
-                                                            background: notification.is_read
-                                                                ? 'white'
-                                                                : '#eff6ff',
-                                                            cursor: notification.is_read
-                                                                ? 'default'
-                                                                : 'pointer'
-                                                        }}
-                                                        onClick={() => {
-                                                            if (!notification.is_read) {
-                                                                handleMarkRead(notification.id);
-                                                            }
-                                                        }}
-                                                    >
-                                                        <div style={{
-                                                            display: 'flex',
-                                                            justifyContent: 'space-between',
-                                                            gap: '8px'
-                                                        }}>
-                                                            <strong style={{
-                                                                fontSize: '13px',
-                                                                color: '#1e293b'
-                                                            }}>
-                                                                {notification.title}
-                                                            </strong>
-
-                                                            {!notification.is_read && (
-                                                                <span style={{
-                                                                    width: '8px',
-                                                                    height: '8px',
-                                                                    minWidth: '8px',
-                                                                    borderRadius: '50%',
-                                                                    background: '#2563eb',
-                                                                    marginTop: '4px'
-                                                                }} />
-                                                            )}
-                                                        </div>
-
-                                                        <p style={{
-                                                            fontSize: '12px',
-                                                            color: '#475569',
-                                                            margin: '6px 0'
-                                                        }}>
-                                                            {notification.message}
-                                                        </p>
-
-                                                        <span style={{
-                                                            fontSize: '10px',
-                                                            color: '#94a3b8'
-                                                        }}>
-                                                            {formatNotificationDate(notification.created_at)}
-                                                        </span>
-                                                    </div>
-                                                ))
-                                            )}
-                                        </div>
-                                    </div>
-                                )}
+                                <button
+                                    type="button"
+                                    className="register-btn"
+                                    onClick={() => navigateTo('/register')}
+                                >
+                                    Get Started
+                                    <ArrowRight size={15} />
+                                </button>
                             </div>
+                        ) : (
+                            <div className="account-actions">
 
-                            {/* PROFILE DROPDOWN */}
-                            <div style={{ position: 'relative' }}>
-                                <button
-                                    type="button"
-                                    onClick={() => {
-                                        setMenuOpen(!menuOpen);
-                                        setNotificationsOpen(false);
-                                    }}
-                                    style={{
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        gap: '9px',
-                                        border: '1px solid #e2e8f0',
-                                        borderRadius: '30px',
-                                        padding: '6px 12px 6px 6px',
-                                        background: 'white',
-                                        cursor: 'pointer',
-                                        color: '#1e293b'
-                                    }}
-                                >
-                                    {profilePhoto ? (
-                                        <img
-                                            src={profilePhoto}
-                                            loading="lazy"
-                                            decoding="async"
-                                            alt="Profile"
-                                            style={{
-                                                width: '38px',
-                                                height: '38px',
-                                                borderRadius: '50%',
-                                                objectFit: 'cover'
-                                            }}
-                                        />
-                                    ) : (
-                                        <span style={{
-                                            width: '38px',
-                                            height: '38px',
-                                            borderRadius: '50%',
-                                            background: '#dbeafe',
-                                            color: '#315f9f',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center'
-                                        }}>
-                                            <UserRound size={22} />
-                                        </span>
-                                    )}
+                                {/* NOTIFICATIONS */}
+                                <div className="nav-dropdown-wrapper">
+                                    <button
+                                        type="button"
+                                        className={`notification-btn ${notificationsOpen ? 'selected' : ''}`}
+                                        aria-label="Notifications"
+                                        aria-expanded={notificationsOpen}
+                                        onClick={() => {
+                                            setNotificationsOpen(!notificationsOpen);
+                                            setMenuOpen(false);
+                                        }}
+                                    >
+                                        <Bell size={20} />
 
-                                    <span style={{
-                                        fontWeight: '600',
-                                        maxWidth: '130px',
-                                        overflow: 'hidden',
-                                        textOverflow: 'ellipsis',
-                                        whiteSpace: 'nowrap'
-                                    }}>
-                                        {displayName}
-                                    </span>
+                                        {unreadCount > 0 && (
+                                            <span className="notification-count">
+                                                {unreadCount > 99 ? '99+' : unreadCount}
+                                            </span>
+                                        )}
+                                    </button>
 
-                                    <ChevronDown size={17} />
-                                </button>
+                                    {notificationsOpen && (
+                                        <div className="notification-dropdown">
 
-                                {menuOpen && (
-                                    <div style={{
-                                        position: 'absolute',
-                                        top: '52px',
-                                        right: 0,
-                                        width: '230px',
-                                        background: 'white',
-                                        border: '1px solid #e2e8f0',
-                                        borderRadius: '10px',
-                                        boxShadow: '0 8px 25px rgba(0,0,0,0.12)',
-                                        padding: '10px',
-                                        zIndex: 1000
-                                    }}>
-                                        <div style={{
-                                            padding: '10px',
-                                            borderBottom: '1px solid #e2e8f0',
-                                            marginBottom: '8px'
-                                        }}>
-                                            <strong>{displayName}</strong>
+                                            <div className="dropdown-heading">
+                                                <div>
+                                                    <h3>Notifications</h3>
+                                                    <p>
+                                                        {unreadCount > 0
+                                                            ? `${unreadCount} unread notifications`
+                                                            : 'You are all caught up'}
+                                                    </p>
+                                                </div>
 
-                                            <p style={{
-                                                color: '#64748b',
-                                                fontSize: '12px',
-                                                marginTop: '4px'
-                                            }}>
-                                                {user.email || user.username || 'Logged in'}
-                                            </p>
+                                                {unreadCount > 0 && (
+                                                    <button
+                                                        type="button"
+                                                        className="mark-all-btn"
+                                                        onClick={handleMarkAllRead}
+                                                    >
+                                                        Mark all read
+                                                    </button>
+                                                )}
+                                            </div>
+
+                                            <div className="notification-list">
+                                                {notifications.length === 0 ? (
+                                                    <div className="notification-empty">
+                                                        <Bell size={27} />
+                                                        <p>No notifications yet.</p>
+                                                    </div>
+                                                ) : (
+                                                    notifications.map(notification => (
+                                                        <div
+                                                            key={notification.id}
+                                                            className={`notification-item ${notification.is_read ? '' : 'unread'}`}
+                                                            onClick={() => {
+                                                                if (!notification.is_read) {
+                                                                    handleMarkRead(notification.id);
+                                                                }
+                                                            }}
+                                                        >
+                                                            <div className="notification-item-top">
+                                                                <strong>{notification.title}</strong>
+
+                                                                {!notification.is_read && (
+                                                                    <span className="notification-dot" />
+                                                                )}
+                                                            </div>
+
+                                                            <p>{notification.message}</p>
+
+                                                            <span className="notification-date">
+                                                                {formatNotificationDate(notification.created_at)}
+                                                            </span>
+                                                        </div>
+                                                    ))
+                                                )}
+                                            </div>
                                         </div>
+                                    )}
+                                </div>
 
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            ref={fileInputRef}
-                                            onChange={handlePhotoUpload}
-                                            style={{ display: 'none' }}
-                                        />
-
-                                        <button
-                                            type="button"
-                                            disabled={uploading}
-                                            onClick={() => fileInputRef.current?.click()}
-                                            style={{
-                                                ...menuItemStyle,
-                                                color: '#315f9f',
-                                                opacity: uploading ? 0.6 : 1
-                                            }}
-                                        >
-                                            <Camera size={17} />
-                                            {uploading
-                                                ? 'Uploading...'
-                                                : profilePhoto
-                                                    ? 'Change Profile Photo'
-                                                    : 'Upload Profile Photo'}
-                                        </button>
-
-                                        <button
-                                            onClick={() => {
-                                                navigate(dashboardPath);
-                                                setMenuOpen(false);
-                                            }}
-                                            style={menuItemStyle}
-                                        >
-                                            <LayoutDashboard size={17} />
-                                            My Dashboard
-                                        </button>
-
-                                        {user?.role !== 'admin' && (
-                                            <>
-                                                <button
-                                                    onClick={() => {
-                                                        navigate('/customer-dashboard');
-                                                        setMenuOpen(false);
-                                                    }}
-                                                    style={menuItemStyle}
-                                                >
-                                                    <Building2 size={17} />
-                                                    My Properties
-                                                </button>
-
-                                                <button
-                                                    onClick={() => {
-                                                        navigate('/customer-dashboard');
-                                                        setMenuOpen(false);
-                                                    }}
-                                                    style={menuItemStyle}
-                                                >
-                                                    <MessageSquare size={17} />
-                                                    My Property Enquiries
-                                                </button>
-                                            </>
+                                {/* CUSTOMER PROFILE */}
+                                <div className="nav-dropdown-wrapper">
+                                    <button
+                                        type="button"
+                                        className={`profile-trigger ${menuOpen ? 'selected' : ''}`}
+                                        aria-expanded={menuOpen}
+                                        onClick={() => {
+                                            setMenuOpen(!menuOpen);
+                                            setNotificationsOpen(false);
+                                        }}
+                                    >
+                                        {profilePhoto ? (
+                                            <img
+                                                src={profilePhoto}
+                                                loading="lazy"
+                                                decoding="async"
+                                                alt="Profile"
+                                                className="profile-avatar"
+                                            />
+                                        ) : (
+                                            <span className="profile-avatar profile-avatar-placeholder">
+                                                <UserRound size={20} />
+                                            </span>
                                         )}
 
+                                        <span className="profile-trigger-name">
+                                            {displayName}
+                                        </span>
 
+                                        <ChevronDown
+                                            size={16}
+                                            className={menuOpen ? 'chevron-rotated' : ''}
+                                        />
+                                    </button>
 
-                                        <button
-                                            onClick={() => {
-                                                navigate('/account-settings');
-                                                setMenuOpen(false);
-                                            }}
-                                            style={menuItemStyle}
-                                        >
-                                            <UserRound size={17} />
-                                            Account Settings
-                                        </button>
+                                    {menuOpen && (
+                                        <div className="profile-dropdown">
 
+                                            <div className="profile-dropdown-heading">
+                                                <strong>{displayName}</strong>
+                                                <span>
+                                                    {user.email || user.username || 'Logged in'}
+                                                </span>
+                                            </div>
 
-                                        <button
-                                            onClick={handleLogout}
-                                            style={{
-                                                ...menuItemStyle,
-                                                color: '#dc2626',
-                                                borderTop: '1px solid #e2e8f0',
-                                                marginTop: '6px',
-                                                paddingTop: '12px'
-                                            }}
-                                        >
-                                            <LogOut size={17} />
-                                            Logout
-                                        </button>
-                                    </div>
-                                )}
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                ref={fileInputRef}
+                                                onChange={handlePhotoUpload}
+                                                hidden
+                                            />
+
+                                            <button
+                                                type="button"
+                                                disabled={uploading}
+                                                className="dropdown-menu-item upload-menu-item"
+                                                onClick={() => fileInputRef.current?.click()}
+                                            >
+                                                <Camera size={17} />
+                                                {uploading
+                                                    ? 'Uploading...'
+                                                    : profilePhoto
+                                                        ? 'Change Profile Photo'
+                                                        : 'Upload Profile Photo'}
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                className="dropdown-menu-item"
+                                                onClick={() => navigateTo(dashboardPath)}
+                                            >
+                                                <LayoutDashboard size={17} />
+                                                My Dashboard
+                                            </button>
+
+                                            {user?.role !== 'admin' && (
+                                                <>
+                                                    <button
+                                                        type="button"
+                                                        className="dropdown-menu-item"
+                                                        onClick={() => navigateTo('/customer-dashboard')}
+                                                    >
+                                                        <Building2 size={17} />
+                                                        My Properties
+                                                    </button>
+
+                                                    <button
+                                                        type="button"
+                                                        className="dropdown-menu-item"
+                                                        onClick={() => navigateTo('/customer-dashboard')}
+                                                    >
+                                                        <MessageSquare size={17} />
+                                                        My Property Enquiries
+                                                    </button>
+                                                </>
+                                            )}
+
+                                            <button
+                                                type="button"
+                                                className="dropdown-menu-item"
+                                                onClick={() => navigateTo('/account-settings')}
+                                            >
+                                                <UserRound size={17} />
+                                                Account Settings
+                                            </button>
+
+                                            <div className="dropdown-menu-divider" />
+
+                                            <button
+                                                type="button"
+                                                className="dropdown-menu-item logout-menu-item"
+                                                onClick={handleLogout}
+                                            >
+                                                <LogOut size={17} />
+                                                Logout
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        </>
-                    )}
+                        )}
+                    </div>
+
+                    {/* MOBILE MENU BUTTON */}
+                    <button
+                        type="button"
+                        className="mobile-menu-toggle"
+                        aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+                        aria-expanded={mobileMenuOpen}
+                        onClick={() => {
+                            setMobileMenuOpen(!mobileMenuOpen);
+                            setMenuOpen(false);
+                            setNotificationsOpen(false);
+                        }}
+                    >
+                        {mobileMenuOpen ? <X size={23} /> : <Menu size={23} />}
+                    </button>
                 </div>
-            </div>
-        </nav>
+
+                {/* MOBILE NAVIGATION */}
+                {mobileMenuOpen && (
+                    <div className="mobile-navigation">
+                        <Link to="/" onClick={closeMenus}>Home</Link>
+
+                        <button
+                            type="button"
+                            onClick={() => scrollToSection('properties')}
+                        >
+                            Properties
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => scrollToSection('about')}
+                        >
+                            About Us
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => scrollToSection('contact')}
+                        >
+                            Contact
+                        </button>
+
+                        <div className="mobile-navigation-divider" />
+
+                        {user ? (
+                            <>
+                                <button
+                                    type="button"
+                                    onClick={() => navigateTo(dashboardPath)}
+                                >
+                                    <LayoutDashboard size={17} />
+                                    My Dashboard
+                                </button>
+
+                                {user?.role !== 'admin' && (
+                                    <button
+                                        type="button"
+                                        onClick={() => navigateTo('/add-property')}
+                                    >
+                                        <Plus size={17} />
+                                        Post Property
+                                    </button>
+                                )}
+
+                                <button
+                                    type="button"
+                                    onClick={() => navigateTo('/account-settings')}
+                                >
+                                    <UserRound size={17} />
+                                    Account Settings
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="mobile-logout"
+                                    onClick={handleLogout}
+                                >
+                                    <LogOut size={17} />
+                                    Logout
+                                </button>
+                            </>
+                        ) : (
+                            <div className="mobile-auth-actions">
+                                <button
+                                    type="button"
+                                    onClick={() => navigateTo('/login')}
+                                >
+                                    Login
+                                </button>
+
+                                <button
+                                    type="button"
+                                    className="mobile-register-btn"
+                                    onClick={() => navigateTo('/register')}
+                                >
+                                    Get Started
+                                </button>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </nav>
+        </header>
     );
 }
-
-const menuItemStyle = {
-    width: '100%',
-    display: 'flex',
-    alignItems: 'center',
-    gap: '10px',
-    padding: '10px',
-    border: 'none',
-    background: 'white',
-    borderRadius: '6px',
-    cursor: 'pointer',
-    textAlign: 'left',
-    fontSize: '14px',
-    color: '#334155'
-};
 
 export default Navbar;

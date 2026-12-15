@@ -3,9 +3,12 @@ import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { useNavigate, useLocation, Routes, Route, Navigate } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
+import HomeHero from './components/HomeHero';
+import HomeSections from './components/HomeSections';
 
 // LAZY-LOADED PAGES AND COMPONENTS
 const PropertyDetails = lazy(() => import('./pages/PropertyDetails'));
+const PropertyEnquiry = lazy(() => import('./pages/PropertyEnquiry'));
 const Login = lazy(() => import('./pages/Login'));
 const AddProperty = lazy(() => import('./pages/AddProperty'));
 const EditProperty = lazy(() => import('./pages/EditProperty'));
@@ -326,78 +329,35 @@ function App() {
 
       <div className="app">
 
-        {/* HERO SECTION */}
-        <section className="hero">
-          <div className="container hero-content">
-            <div className="hero-text">
-              <span className="hero-tag">
-                WELCOME TO ANGAN PROPERTIES
-              </span>
 
-              <h1>
-                Find Your Perfect
-                <br />
-                <span>Place to Call Home.</span>
-              </h1>
+        {/* PREMIUM EDITORIAL HERO */}
+        <HomeHero
+          listingType={listingType}
+          onListingTypeChange={(type) => {
+            clearFilters();
+            navigate(`/?type=${type}`);
+          }}
+          searchLocation={searchLocation}
+          setSearchLocation={setSearchLocation}
+          onSearch={() => {
+            setAppliedLocation(searchLocation.trim());
 
-              <p>
-                Discover properties for sale and rent.
-                Explore homes, apartments, plots and more.
-                Your next property journey starts here with
-                Angan Properties.
-              </p>
+            document
+              .getElementById('properties')
+              ?.scrollIntoView({
+                behavior: 'smooth'
+              });
+          }}
+          selectedPropertyType={selectedPropertyType}
+          setSelectedPropertyType={setSelectedPropertyType}
+          minBudget={minBudget}
+          setMinBudget={setMinBudget}
+          maxBudget={maxBudget}
+          setMaxBudget={setMaxBudget}
+          selectedBedrooms={selectedBedrooms}
+          setSelectedBedrooms={setSelectedBedrooms}
+        />
 
-              {/* PROPERTY SEARCH */}
-              <div className="search-box">
-                <select
-                  className="search-category"
-                  value={listingType}
-                  onChange={(e) => {
-                    clearFilters();
-                    navigate(`/?type=${e.target.value}`);
-                  }}
-                >
-                  <option value="sale">Buy</option>
-                  <option value="rent">Rent</option>
-                </select>
-
-                <div className="search-field">
-                  <MapPin size={20} />
-
-                  <input
-                    type="text"
-                    placeholder="Enter city or location"
-                    value={searchLocation}
-                    onChange={(e) => setSearchLocation(e.target.value)}
-                  />
-                </div>
-
-                <button
-                  className="search-btn"
-                  onClick={() => {
-                    setAppliedLocation(searchLocation.trim());
-
-                    document
-                      .getElementById('properties')
-                      ?.scrollIntoView({
-                        behavior: 'smooth'
-                      });
-                  }}
-                >
-                  <Search size={19} />
-                  Search
-                </button>
-              </div>
-            </div>
-
-            <div className="hero-image">
-              <img
-                src="https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1200"
-                alt="Beautiful modern residential property"
-              />
-            </div>
-          </div>
-        </section>
 
         {/* RECENTLY VIEWED PROPERTIES */}
         {authChecked && recentlyViewed.length > 0 && (
@@ -1214,89 +1174,125 @@ function App() {
           </div>
         )}
 
-        {/* ABOUT US SECTION */}
-        <section
-          className="properties-section"
-          id="about"
-        >
-          <div className="container">
-            <div className="section-heading">
-              <div>
-                <span className="section-tag">
-                  ABOUT ANGAN
-                </span>
 
-                <h2>
-                  Your Property Journey Starts Here
-                </h2>
+        {/* PREMIUM HOMEPAGE EDITORIAL SECTIONS */}
+        <HomeSections
+          onSelectLocation={(city) => {
+            setSearchLocation(city);
+            setAppliedLocation(city);
 
-                <p>
-                  Angan Properties makes discovering and
-                  listing properties simple.
-                </p>
-              </div>
-            </div>
+            document
+              .getElementById('properties')
+              ?.scrollIntoView({
+                behavior: 'smooth'
+              });
+          }}
+          onListProperty={() => {
+            if (!user) {
+              navigate('/login');
+              return;
+            }
 
-            <div className="property-grid">
-              <div className="property-card">
-                <div className="property-info">
-                  <Building2 size={35} color="#315f9f" />
+            navigate('/add-property');
+          }}
+        />
 
-                  <h3>Explore Properties</h3>
-
-                  <p>
-                    Discover different types of properties
-                    for sale and rent in one place.
-                  </p>
-                </div>
-              </div>
-
-              <div className="property-card">
-                <div className="property-info">
-                  <KeyRound size={35} color="#315f9f" />
-
-                  <h3>Easy Property Enquiries</h3>
-
-                  <p>
-                    Contact other customers by sending
-                    enquiries about the properties you like.
-                  </p>
-                </div>
-              </div>
-
-              <div className="property-card">
-                <div className="property-info">
-                  <ShieldCheck size={35} color="#315f9f" />
-
-                  <h3>Manage Your Listings</h3>
-
-                  <p>
-                    Register, post your properties and
-                    manage your listings from your dashboard.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* FOOTER */}
-        <footer
-          className="footer"
-          id="contact"
-        >
+        <footer className="luxury-footer" id="contact">
           <div className="container">
-            <h2>Angan Properties</h2>
 
-            <p>
-              Find your space. Build your future.
-            </p>
+            <div className="footer-main">
 
-            <p className="copyright">
-              © 2026 Angan Properties. All rights reserved.
-            </p>
+              {/* BRAND */}
+              <div className="footer-brand">
+                <a
+                  href="/"
+                  className="footer-logo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigate('/');
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }}
+                >
+                  angan<span>.</span>
+                </a>
+
+                <p className="footer-tagline">
+                  Find your space. Build your future.
+                </p>
+
+                <p className="footer-description">
+                  Discover meaningful spaces, explore exceptional
+                  properties, and connect with people to find a place
+                  that feels like home.
+                </p>
+              </div>
+
+              {/* EXPLORE */}
+              <div className="footer-column">
+                <h3>Explore</h3>
+
+                <a href="#properties">Properties</a>
+                <a href="#about">About Angan</a>
+                <a href="#popular-locations">Popular Locations</a>
+              </div>
+
+              {/* PROPERTIES */}
+              <div className="footer-column">
+                <h3>Properties</h3>
+
+                <button onClick={() => navigate('/?type=sale')}>
+                  Buy Property
+                </button>
+
+                <button onClick={() => navigate('/?type=rent')}>
+                  Rent Property
+                </button>
+
+                <button
+                  onClick={() => navigate(user ? '/add-property' : '/login')}
+                >
+                  List Your Property
+                </button>
+              </div>
+
+              {/* ACCOUNT */}
+              <div className="footer-column">
+                <h3>Your Account</h3>
+
+                <button onClick={() => navigate('/login')}>
+                  Sign In
+                </button>
+
+                <button onClick={() => navigate('/register')}>
+                  Create Account
+                </button>
+
+                <button onClick={() => navigate('/customer-dashboard')}>
+                  Customer Dashboard
+                </button>
+              </div>
+
+            </div>
+
+            <div className="footer-divider"></div>
+
+            {/* FOOTER BOTTOM */}
+            <div className="footer-bottom">
+              <p>
+                © {new Date().getFullYear()} Angan Properties.
+                All rights reserved.
+              </p>
+
+              <p className="footer-bottom-tagline">
+                A place to belong.
+              </p>
+            </div>
+
           </div>
         </footer>
+
       </div>
     </>
   );
@@ -1329,6 +1325,11 @@ function App() {
             <Route
               path="/properties/:id"
               element={<PropertyDetails user={user} />}
+            />
+
+            <Route
+              path="/properties/:id/enquire"
+              element={<PropertyEnquiry user={user} />}
             />
 
             <Route

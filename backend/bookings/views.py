@@ -23,6 +23,9 @@ from .serializers import (
     NotificationSerializer
 )
 from properties.models import Property
+from django.core.mail import send_mail
+from django.conf import settings
+
 
 
 # ==========================================
@@ -86,6 +89,22 @@ class RentalRequestCreateAPIView(APIView):
                     f'about your property: {property_obj.title}'
                 )
             )
+             # Send email notification to the property poster.
+            if property_obj.owner.email:
+                send_mail(
+                    subject='New Property Enquiry - Angan Properties',
+                    message=(
+                        f'Hello {property_obj.owner.username},\n\n'
+                        f'{request.user.username} has sent an enquiry '
+                        f'about your property: {property_obj.title}.\n\n'
+                        'Please log in to Angan Properties to view '
+                        'the enquiry and respond.\n\n'
+                        'Angan Properties Team'
+                    ),
+                    from_email=settings.DEFAULT_FROM_EMAIL,
+                    recipient_list=[property_obj.owner.email],
+                    fail_silently=True,
+                )
             return Response(
                 serializer.data,
                 status=status.HTTP_201_CREATED
