@@ -1,6 +1,7 @@
 
 from django.http import JsonResponse
 from django.views.decorators.csrf import ensure_csrf_cookie, csrf_protect
+from django.middleware.csrf import get_token
 from django.utils.decorators import method_decorator
 from django.contrib.auth import (
     authenticate,
@@ -47,9 +48,9 @@ def health_check(request):
 @ensure_csrf_cookie
 def csrf_token(request):
     return JsonResponse({
-        'message': 'CSRF cookie set successfully'
+        'message': 'CSRF cookie set successfully',
+        'csrfToken': get_token(request)
     })
-
 
 class RegistrationAPIView(APIView):
 
