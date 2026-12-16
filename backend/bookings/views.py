@@ -158,6 +158,7 @@ class ReceivedEnquiriesListAPIView(APIView):
         return Response(serializer.data)
 
 
+
 # ==========================================
 # CUSTOMER ACCEPT / REJECT ENQUIRY
 # ==========================================
@@ -168,17 +169,30 @@ class RentalRequestStatusUpdateAPIView(APIView):
 
     def patch(self, request, request_id):
 
-        rental_request = get_object_or_404(RentalRequest, pk=request_id)
+        rental_request = get_object_or_404(
+            RentalRequest.objects.select_related(
+                'customer',
+                'property',
+                'property__owner'
+            ),
+            pk=request_id
+        )
 
+        # Only the property poster can respond.
         if rental_request.property.owner_id != request.user.id:
             return Response(
-                {'error': 'You can only update enquiries for your own properties.'},
+                {
+                    'error': 'You can only update enquiries for your own properties.'
+                },
                 status=status.HTTP_403_FORBIDDEN
             )
 
+        # Only pending enquiries can be updated.
         if rental_request.status != 'pending':
             return Response(
-                {'error': 'Only pending enquiries can be updated.'},
+                {
+                    'error': 'Only pending enquiries can be updated.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
@@ -186,15 +200,19 @@ class RentalRequestStatusUpdateAPIView(APIView):
 
         if new_status not in ['accepted', 'rejected']:
             return Response(
-                {'error': 'Status must be accepted or rejected.'},
+                {
+                    'error': 'Status must be accepted or rejected.'
+                },
                 status=status.HTTP_400_BAD_REQUEST
             )
 
+        # Update enquiry status.
         rental_request.status = new_status
-        rental_request.save()
+        rental_request.save(update_fields=['status'])
 
         status_text = new_status.capitalize()
 
+        # Create in-app notification for the sender.
         Notification.objects.create(
             recipient=rental_request.customer,
             sender=request.user,
@@ -207,9 +225,47 @@ class RentalRequestStatusUpdateAPIView(APIView):
             )
         )
 
+        # Send email notification to the original customer.
+        if rental_request.customer.email:
+
+            if new_status == 'accepted':
+                email_message = (
+                    f'Hello {rental_request.customer.username},\n\n'
+                    f'Good news! Your enquiry for '
+                    f'{rental_request.property.title} '
+                    f'has been accepted by the property poster.\n\n'
+                    'Please log in to Angan Properties to continue '
+                    'the conversation.\n\n'
+                    'Angan Properties Team'
+                )
+                email_subject = 'Your Property Enquiry Has Been Accepted'
+
+            else:
+                email_message = (
+                    f'Hello {rental_request.customer.username},\n\n'
+                    f'Your enquiry for {rental_request.property.title} '
+                    f'has been rejected by the property poster.\n\n'
+                    'You can continue exploring other properties '
+                    'on Angan Properties.\n\n'
+                    'Angan Properties Team'
+                )
+                email_subject = 'Your Property Enquiry Update'
+
+            send_mail(
+                subject=email_subject,
+                message=email_message,
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[rental_request.customer.email],
+                fail_silently=True,
+            )
+
         serializer = RentalRequestSerializer(rental_request)
 
-        return Response(serializer.data, status=status.HTTP_200_OK)
+        return Response(
+            serializer.data,
+            status=status.HTTP_200_OK
+        )
+
 
 
 # ==========================================
@@ -478,6 +534,14 @@ class RentalMessageListCreateAPIView(APIView):
             is_read=False
         ).exclude(
             sender=request.user
+        ).update(is_read=True)
+
+        # Mark unread message notifications for this conversation as read.
+        Notification.objects.filter(
+            recipient=request.user,
+            rental_request=rental_request,
+            notification_type='new_message',
+            is_read=False
         ).update(is_read=True)
 
         messages = RentalMessage.objects.filter(

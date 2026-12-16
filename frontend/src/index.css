@@ -31,9 +31,10 @@
   --font-body: 'DM Sans', sans-serif;
   --font-heading: 'Playfair Display', serif;
 
-  /* Layout */
+  /* Responsive layout */
   --container-width: 1280px;
-  --container-padding: 5%;
+  --container-padding: clamp(16px, 5vw, 64px);
+  --page-gutter: clamp(18px, 4vw, 56px);
 
   /* Borders and shadows */
   --radius-sm: 6px;
@@ -45,7 +46,6 @@
   --shadow-card: 0 12px 35px rgba(28, 41, 34, 0.09);
   --shadow-hover: 0 18px 45px rgba(28, 41, 34, 0.14);
 
-  /* Global defaults */
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -69,16 +69,24 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
+  width: 100%;
 }
 
 body {
+  width: 100%;
   min-width: 320px;
   min-height: 100vh;
   font-family: var(--font-body);
   color: var(--color-charcoal);
   background: var(--color-white);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  overflow-x: clip;
 }
 
 button,
@@ -86,6 +94,7 @@ input,
 select,
 textarea {
   font: inherit;
+  max-width: 100%;
 }
 
 button {
@@ -101,9 +110,15 @@ a {
   text-decoration: none;
 }
 
-img {
+img,
+video,
+iframe {
   max-width: 100%;
+}
+
+img {
   display: block;
+  height: auto;
 }
 
 ul,
@@ -124,6 +139,7 @@ h6 {
   color: var(--color-charcoal);
   line-height: 1.2;
   font-weight: 600;
+  overflow-wrap: break-word;
 }
 
 h1,
@@ -133,6 +149,7 @@ h2 {
 
 p {
   line-height: 1.7;
+  overflow-wrap: break-word;
 }
 
 /* =========================================
@@ -140,13 +157,29 @@ p {
 ========================================= */
 
 .container {
-  width: min(var(--container-width), 90%);
-  margin: 0 auto;
+  width: min(
+    calc(100% - (var(--page-gutter) * 2)),
+    var(--container-width)
+  );
+  margin-inline: auto;
 }
 
 .section-padding {
-  padding-top: 90px;
-  padding-bottom: 90px;
+  padding-block: clamp(48px, 7vw, 90px);
+}
+
+/* Prevent oversized content from breaking layouts */
+
+.container,
+section,
+main,
+article {
+  min-width: 0;
+}
+
+.row,
+.flex {
+  min-width: 0;
 }
 
 /* =========================================
@@ -170,6 +203,7 @@ input,
 select,
 textarea {
   color: var(--color-charcoal);
+  min-width: 0;
 }
 
 input::placeholder,
@@ -198,19 +232,81 @@ textarea:focus {
 }
 
 /* =========================================
-   RESPONSIVE DEFAULTS
+   TABLET RESPONSIVENESS
 ========================================= */
 
-@media (max-width: 768px) {
-  .container {
-    width: 92%;
+@media (max-width: 1024px) {
+  :root {
+    --page-gutter: 28px;
   }
 
   .section-padding {
-    padding-top: 60px;
-    padding-bottom: 60px;
+    padding-block: 65px;
   }
 }
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 768px) {
+  :root {
+    --page-gutter: 20px;
+  }
+
+  html {
+    scroll-padding-top: 75px;
+  }
+
+  .container {
+    width: calc(100% - 40px);
+  }
+
+  .section-padding {
+    padding-block: 55px;
+  }
+
+  h1 {
+    font-size: clamp(30px, 8vw, 42px);
+  }
+
+  h2 {
+    font-size: clamp(25px, 6vw, 34px);
+  }
+
+  img {
+    max-width: 100%;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 480px) {
+  :root {
+    --page-gutter: 16px;
+  }
+
+  .container {
+    width: calc(100% - 32px);
+  }
+
+  .section-padding {
+    padding-block: 42px;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+  }
+}
+
+/* =========================================
+   ACCESSIBILITY — REDUCED MOTION
+========================================= */
 
 @media (prefers-reduced-motion: reduce) {
   *,

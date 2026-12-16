@@ -601,3 +601,174 @@
     transition: none;
   }
 }
+
+
+/* =========================================
+   ANGAN PROPERTIES — RESPONSIVE REFINEMENTS
+========================================= */
+
+/* Large desktop screens */
+@media (min-width: 1400px) {
+  .properties-section {
+    padding: 100px 0;
+  }
+
+  .property-grid {
+    gap: 32px;
+  }
+
+  .property-image {
+    height: 275px;
+  }
+
+  .property-info {
+    padding: 26px;
+  }
+}
+
+/* Laptop and smaller desktop */
+@media (max-width: 1200px) {
+  .property-grid {
+    gap: 22px;
+  }
+
+  .property-image {
+    height: 230px;
+  }
+
+  .property-info {
+    padding: 20px;
+  }
+
+  .property-price strong {
+    font-size: 21px;
+  }
+
+  .details-btn {
+    padding: 11px 13px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 768px) {
+  .properties-section {
+    padding: 65px 0;
+  }
+
+  .property-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .property-image {
+    height: 210px;
+  }
+
+  .property-info {
+    padding: 17px;
+  }
+
+  .property-features {
+    gap: 10px;
+  }
+
+  .property-bottom {
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+
+  .details-btn {
+    padding: 10px 13px;
+  }
+
+  .footer-main {
+    gap: 30px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 550px) {
+  .properties-section {
+    padding: 48px 0;
+  }
+
+  .section-heading {
+    gap: 14px;
+  }
+
+  .section-heading h2 {
+    font-size: clamp(27px, 8vw, 32px);
+  }
+
+  .section-heading p {
+    font-size: 13px;
+  }
+
+  .property-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+
+  .property-card {
+    width: 100%;
+  }
+
+  .property-image {
+    height: clamp(210px, 62vw, 270px);
+  }
+
+  .property-info {
+    padding: 19px;
+  }
+
+  .property-bottom {
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .property-price strong {
+    font-size: 21px;
+  }
+
+  .details-btn {
+    padding: 11px 13px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .property-categories {
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    padding-bottom: 8px;
+    scrollbar-width: thin;
+  }
+
+  .property-categories button {
+    flex-shrink: 0;
+  }
+
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Very small mobile screens */
+@media (max-width: 360px) {
+  .property-info {
+    padding: 15px;
+  }
+
+  .property-bottom {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .details-btn {
+    width: 100%;
+  }
+
+  .footer-main {
+    gap: 28px 15px;
+  }
+}

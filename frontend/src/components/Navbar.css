@@ -669,3 +669,139 @@
         font-size: 9px;
     }
 }
+
+
+/* =========================================
+   FINAL NAVBAR RESPONSIVE REFINEMENTS
+========================================= */
+
+/* Remove conflicting nested container spacing */
+.navbar-floating .nav-content {
+    width: 100%;
+    max-width: none;
+}
+
+/* Large desktop */
+@media (min-width: 1400px) {
+    .navbar-floating {
+        width: min(1440px, calc(100% - 80px));
+    }
+
+    .nav-content {
+        padding-inline: 32px;
+    }
+
+    .nav-links {
+        gap: 34px;
+    }
+}
+
+/* Laptop */
+@media (min-width: 851px) and (max-width: 1200px) {
+    .navbar-floating {
+        width: 96%;
+    }
+
+    .nav-content {
+        padding-inline: 16px;
+        gap: 12px;
+    }
+
+    .nav-links {
+        gap: 15px;
+    }
+
+    .logo {
+        gap: 8px;
+    }
+
+    .logo-main {
+        font-size: 21px;
+    }
+
+    .post-property-btn {
+        padding-inline: 10px;
+        font-size: 11px;
+    }
+
+    .register-btn {
+        padding-inline: 11px;
+    }
+}
+
+/* Mobile and tablet */
+@media (max-width: 850px) {
+    .navbar-floating {
+        width: calc(100% - 28px);
+    }
+
+    .nav-content {
+        padding-inline: 14px;
+    }
+
+    .mobile-navigation {
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+    }
+
+    .notification-dropdown,
+    .profile-dropdown {
+        max-width: calc(100vw - 36px);
+    }
+}
+
+/* Small mobile */
+@media (max-width: 480px) {
+    .angan-header {
+        padding: 8px 0;
+    }
+
+    .navbar-floating {
+        width: calc(100% - 24px);
+    }
+
+    .nav-content {
+        min-height: 60px;
+        padding-inline: 11px;
+    }
+
+    .logo {
+        gap: 9px;
+    }
+
+    .logo-mark {
+        width: 37px;
+        height: 37px;
+        border-radius: 10px;
+    }
+
+    .logo-main {
+        font-size: 20px;
+    }
+
+    .logo-light {
+        font-size: 8px;
+        letter-spacing: 2px;
+    }
+
+    .mobile-menu-toggle {
+        width: 39px;
+        height: 39px;
+    }
+
+    .mobile-navigation {
+        max-height: calc(100dvh - 90px);
+    }
+}
+
+/* Dropdown safety on narrow screens */
+@media (max-width: 380px) {
+    .notification-dropdown {
+        width: calc(100vw - 36px);
+        right: -52px;
+    }
+
+    .profile-dropdown {
+        right: -5px;
+    }
+}

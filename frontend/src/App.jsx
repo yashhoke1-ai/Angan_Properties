@@ -1349,14 +1349,19 @@ function App() {
 
             {/* MAIN CUSTOMER DASHBOARD - LOGIN PROTECTED */}
             <Route
-              path="/customer-dashboard"
+              path="/customer-dashboard/*"
               element={
                 authCheckedPath !== location.pathname ? (
                   <div style={{ padding: '50px', textAlign: 'center' }}>
                     Checking your login...
                   </div>
                 ) : user ? (
-                  <CustomerDashboard user={user} />
+                  <CustomerDashboard
+                    user={user}
+                    recentlyViewed={recentlyViewed}
+                    onRemoveRecentlyViewed={removeRecentlyViewed}
+                    onClearRecentlyViewed={clearRecentlyViewed}
+                  />
                 ) : (
                   <Navigate to="/login" replace />
                 )
