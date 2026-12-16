@@ -19,7 +19,12 @@ const api = axios.create({
 
 export const getCsrfToken = async () => {
   const response = await api.get('accounts/csrf/');
+  const csrfToken = response.data.csrfToken;
+
+  if (csrfToken) {
+    api.defaults.headers.common['X-CSRFToken'] = csrfToken;
+  }
+
   return response.data;
 };
-
 export default api;
