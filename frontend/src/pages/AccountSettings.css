@@ -253,3 +253,187 @@
     transition: none;
   }
 }
+
+
+/* =========================================
+   DELETE ACCOUNT — DANGER ZONE
+========================================= */
+
+.account-settings-danger-zone {
+  border: 1px solid #e7caca;
+}
+
+.account-settings-danger-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 22px;
+}
+
+.account-settings-danger-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 16px;
+  background: #fff5f5;
+  border-radius: 8px;
+  color: #963b3b;
+  width: 100%;
+}
+
+.account-settings-danger-warning svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.account-settings-danger-warning p {
+  margin: 0;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.account-settings-delete-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: 6px;
+  background: #a83232;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.25s ease;
+}
+
+.account-settings-delete-button:hover {
+  background: #842525;
+}
+
+.account-settings-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* =========================================
+   DELETE CONFIRMATION DIALOG
+========================================= */
+
+.account-delete-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(20, 20, 20, 0.65);
+  backdrop-filter: blur(4px);
+}
+
+.account-delete-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 470px;
+  padding: 35px;
+  background: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  animation: accountDeleteAppear 0.25s ease;
+}
+
+.account-delete-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border: none;
+  border-radius: 50%;
+  background: #f3f3f3;
+  color: #444;
+  cursor: pointer;
+}
+
+.account-delete-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 55px;
+  height: 55px;
+  margin-bottom: 20px;
+  border-radius: 50%;
+  background: #fff0f0;
+  color: #a83232;
+}
+
+.account-delete-dialog h2 {
+  margin: 0 0 12px;
+  color: #252525;
+  font-size: 22px;
+}
+
+.account-delete-dialog > p {
+  margin: 0 0 24px;
+  color: #666666;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.account-delete-dialog .account-settings-field {
+  margin-bottom: 18px;
+}
+
+.account-delete-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.account-delete-cancel {
+  padding: 12px 20px;
+  border: 1px solid #dddddd;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #333333;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.account-delete-cancel:hover {
+  background: #f5f5f5;
+}
+
+@keyframes accountDeleteAppear {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .account-delete-dialog {
+    padding: 28px 22px;
+  }
+
+  .account-delete-actions {
+    flex-direction: column-reverse;
+  }
+
+  .account-delete-actions button {
+    width: 100%;
+  }
+}

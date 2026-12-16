@@ -1,7 +1,15 @@
 
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Save, ShieldCheck, LockKeyhole } from 'lucide-react';
+import {
+  ArrowLeft,
+  Save,
+  ShieldCheck,
+  LockKeyhole,
+  Trash2,
+  AlertTriangle,
+  X,
+} from 'lucide-react';
 import api from '../services/api';
 import './AccountSettings.css';
 
@@ -30,6 +38,12 @@ function AccountSettings() {
 
   const [passwordMessage, setPasswordMessage] = useState('');
   const [passwordError, setPasswordError] = useState('');
+
+  // DELETE ACCOUNT STATE
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -132,6 +146,50 @@ function AccountSettings() {
     } finally {
       setChangingPassword(false);
     }
+  };
+
+  // DELETE ACCOUNT
+  const handleDeleteAccount = async (e) => {
+    e.preventDefault();
+
+    setDeletingAccount(true);
+    setDeleteError('');
+
+    try {
+      await api.post('accounts/delete-account/', {
+        current_password: deletePassword,
+      });
+
+      setShowDeleteDialog(false);
+      setDeletePassword('');
+
+      // Refresh authentication state after account deletion.
+      navigate('/login', { replace: true });
+      window.location.reload();
+
+    } catch (err) {
+      const data = err.response?.data;
+
+      if (data && typeof data === 'object') {
+        setDeleteError(
+          Object.values(data).flat().join(' ')
+        );
+      } else {
+        setDeleteError(
+          'Unable to delete your account. Please try again.'
+        );
+      }
+    } finally {
+      setDeletingAccount(false);
+    }
+  };
+
+  const closeDeleteDialog = () => {
+    if (deletingAccount) return;
+
+    setShowDeleteDialog(false);
+    setDeletePassword('');
+    setDeleteError('');
   };
 
   if (loading) {
@@ -377,6 +435,40 @@ function AccountSettings() {
           </div>
         </section>
 
+        {/* DANGER ZONE */}
+        <section className="account-settings-card account-settings-danger-zone">
+          <div className="account-settings-card-heading">
+            <h2>Delete Account</h2>
+            <p>
+              Permanently remove your Angan Properties account.
+            </p>
+          </div>
+
+          <div className="account-settings-danger-content">
+            <div className="account-settings-danger-warning">
+              <AlertTriangle size={21} />
+
+              <p>
+                Deleting your account is permanent. Your profile,
+                properties, enquiries, messages, favourites and
+                related account information will also be deleted.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              className="account-settings-delete-button"
+              onClick={() => {
+                setDeleteError('');
+                setShowDeleteDialog(true);
+              }}
+            >
+              <Trash2 size={17} />
+              Delete My Account
+            </button>
+          </div>
+        </section>
+
         <Link
           to="/customer-dashboard"
           className="account-settings-dashboard-link"
@@ -386,6 +478,95 @@ function AccountSettings() {
         </Link>
 
       </div>
+
+      {/* DELETE CONFIRMATION DIALOG */}
+      {showDeleteDialog && (
+        <div
+          className="account-delete-overlay"
+          onClick={closeDeleteDialog}
+        >
+          <div
+            className="account-delete-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-dialog-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              className="account-delete-close"
+              onClick={closeDeleteDialog}
+              disabled={deletingAccount}
+              aria-label="Close dialog"
+            >
+              <X size={20} />
+            </button>
+
+            <div className="account-delete-icon">
+              <Trash2 size={27} />
+            </div>
+
+            <h2 id="delete-dialog-title">
+              Permanently Delete Account?
+            </h2>
+
+            <p>
+              This action cannot be undone. Your account and
+              associated property activities will be permanently
+              deleted.
+            </p>
+
+            <form onSubmit={handleDeleteAccount}>
+              <div className="account-settings-field">
+                <label htmlFor="delete-account-password">
+                  Enter Your Current Password
+                </label>
+
+                <input
+                  id="delete-account-password"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  placeholder="Current password"
+                />
+              </div>
+
+              {deleteError && (
+                <div
+                  className="account-settings-message account-settings-error"
+                  role="alert"
+                >
+                  {deleteError}
+                </div>
+              )}
+
+              <div className="account-delete-actions">
+                <button
+                  type="button"
+                  className="account-delete-cancel"
+                  onClick={closeDeleteDialog}
+                  disabled={deletingAccount}
+                >
+                  Cancel
+                </button>
+
+                <button
+                  type="submit"
+                  className="account-settings-delete-button"
+                  disabled={deletingAccount}
+                >
+                  <Trash2 size={16} />
+                  {deletingAccount
+                    ? 'Deleting Account...'
+                    : 'Permanently Delete'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </main>
   );
 }

@@ -76,4 +76,10 @@ urlpatterns = [
     views.ChangePasswordAPIView.as_view(),
     name='change-password'
     ),
+
+     path(
+     'delete-account/',
+     views.DeleteAccountAPIView.as_view(),
+     name='delete-account'
+    ),
 ]

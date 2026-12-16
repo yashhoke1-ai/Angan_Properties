@@ -9,6 +9,7 @@ from django.contrib.auth import (
     logout,
     get_user_model,
 )
+from django.db import transaction
 from django.contrib.auth.password_validation import validate_password
 from django.contrib.auth.tokens import default_token_generator
 from django.core.mail import send_mail
@@ -274,6 +275,56 @@ class ChangePasswordAPIView(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
+
+
+class DeleteAccountAPIView(APIView):
+
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+
+        user = request.user
+        current_password = request.data.get('current_password')
+
+        # Protect administrator accounts
+        if user.is_superuser or user.is_staff:
+            return Response(
+                {'error': 'Administrator accounts cannot be deleted here.'},
+                status=status.HTTP_403_FORBIDDEN
+            )
+
+        # Require current password
+        if not current_password:
+            return Response(
+                {'error': 'Current password is required.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        # Verify current password
+        if not user.check_password(current_password):
+            return Response(
+                {'error': 'Incorrect current password.'},
+                status=status.HTTP_400_BAD_REQUEST
+            )
+
+        try:
+            with transaction.atomic():
+                # Delete only the currently authenticated customer
+                user.delete()
+
+            # End the current session
+            logout(request)
+
+            return Response(
+                {'message': 'Your account has been permanently deleted.'},
+                status=status.HTTP_200_OK
+            )
+
+        except Exception:
+            return Response(
+                {'error': 'Unable to delete your account. Please try again.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 class PublicCustomerProfileAPIView(APIView):
