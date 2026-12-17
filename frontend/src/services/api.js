@@ -17,9 +17,14 @@ const api = axios.create({
   },
 });
 
+// Store the CSRF token returned by Django.
+let csrfToken = null;
+
+// Retrieve a fresh CSRF token.
 export const getCsrfToken = async () => {
   const response = await api.get('accounts/csrf/');
-  const csrfToken = response.data.csrfToken;
+
+  csrfToken = response.data.csrfToken;
 
   if (csrfToken) {
     api.defaults.headers.common['X-CSRFToken'] = csrfToken;
@@ -27,4 +32,24 @@ export const getCsrfToken = async () => {
 
   return response.data;
 };
+
+// Automatically attach CSRF token to unsafe requests.
+api.interceptors.request.use(async (config) => {
+  const method = config.method?.toLowerCase();
+
+  const unsafeMethods = ['post', 'put', 'patch', 'delete'];
+
+  if (unsafeMethods.includes(method)) {
+    if (!csrfToken) {
+      await getCsrfToken();
+    }
+
+    if (csrfToken) {
+      config.headers['X-CSRFToken'] = csrfToken;
+    }
+  }
+
+  return config;
+});
+
 export default api;
