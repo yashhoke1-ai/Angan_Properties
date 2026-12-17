@@ -149,6 +149,7 @@ function AccountSettings() {
   };
 
   // DELETE ACCOUNT
+
   const handleDeleteAccount = async (e) => {
     e.preventDefault();
 
@@ -163,9 +164,8 @@ function AccountSettings() {
       setShowDeleteDialog(false);
       setDeletePassword('');
 
-      // Refresh authentication state after account deletion.
+      // Navigate without reloading the entire website.
       navigate('/login', { replace: true });
-      window.location.reload();
 
     } catch (err) {
       const data = err.response?.data;
