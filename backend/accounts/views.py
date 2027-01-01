@@ -159,6 +159,7 @@ class CurrentUserAPIView(APIView):
         }, status=status.HTTP_200_OK)
 
 
+
 class ProfilePhotoUploadAPIView(APIView):
 
     permission_classes = [IsAuthenticated]
@@ -193,6 +194,33 @@ class ProfilePhotoUploadAPIView(APIView):
             serializer.errors,
             status=status.HTTP_400_BAD_REQUEST
         )
+
+    def delete(self, request):
+        profile = CustomerProfile.objects.filter(
+            user=request.user
+        ).first()
+
+        if not profile or not profile.profile_photo:
+            return Response(
+                {'error': 'No profile photo found.'},
+                status=status.HTTP_404_NOT_FOUND
+            )
+
+        try:
+            profile.profile_photo.delete(save=False)
+
+            profile.save(update_fields=['profile_photo'])
+
+            return Response({
+                'message': 'Profile photo deleted successfully.',
+                'profile_photo': None
+            }, status=status.HTTP_200_OK)
+
+        except Exception:
+            return Response(
+                {'error': 'Unable to delete profile photo. Please try again.'},
+                status=status.HTTP_500_INTERNAL_SERVER_ERROR
+            )
 
 
 

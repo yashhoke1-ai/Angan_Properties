@@ -14,7 +14,8 @@ import {
     Menu,
     X,
     Plus,
-    ArrowRight
+    ArrowRight,
+    Trash2
 } from 'lucide-react';
 
 import api from '../services/api';
@@ -92,6 +93,11 @@ function Navbar({ user, setUser }) {
         setMenuOpen(false);
         setNotificationsOpen(false);
         setMobileMenuOpen(false);
+    };
+
+    // OPEN PROFILE PHOTO SELECTOR
+    const openPhotoSelector = () => {
+        fileInputRef.current?.click();
     };
 
     // MARK ONE NOTIFICATION AS READ
@@ -201,6 +207,50 @@ function Navbar({ user, setUser }) {
         }
     };
 
+
+    const handleDeleteProfilePhoto = async () => {
+        if (!profilePhoto) {
+            alert('No profile photo to delete.');
+            return;
+        }
+
+        const confirmed = window.confirm(
+            'Are you sure you want to delete your profile photo?'
+        );
+
+        if (!confirmed) return;
+
+        try {
+            setUploading(true);
+
+            const response = await api.delete('accounts/profile-photo/');
+
+            setUser(previousUser => ({
+                ...previousUser,
+                profile_photo: null,
+                profile_image: null,
+                avatar: null
+            }));
+
+            alert(
+                response.data.message ||
+                'Profile photo deleted successfully!'
+            );
+
+        } catch (error) {
+            console.error('Profile photo deletion error:', error);
+
+            alert(
+                error.response?.data?.error ||
+                'Unable to delete profile photo. Please try again.'
+            );
+
+        } finally {
+            setUploading(false);
+        }
+    };
+
+
     // SCROLL TO HOMEPAGE SECTION
     const scrollToSection = (sectionId) => {
         closeMenus();
@@ -229,6 +279,7 @@ function Navbar({ user, setUser }) {
     return (
         <header className="angan-header">
             <nav className="navbar navbar-floating">
+
                 <div className="container nav-content">
 
                     {/* BRAND LOGO */}
@@ -446,19 +497,11 @@ function Navbar({ user, setUser }) {
                                                 </span>
                                             </div>
 
-                                            <input
-                                                type="file"
-                                                accept="image/*"
-                                                ref={fileInputRef}
-                                                onChange={handlePhotoUpload}
-                                                hidden
-                                            />
-
                                             <button
                                                 type="button"
                                                 disabled={uploading}
                                                 className="dropdown-menu-item upload-menu-item"
-                                                onClick={() => fileInputRef.current?.click()}
+                                                onClick={openPhotoSelector}
                                             >
                                                 <Camera size={17} />
                                                 {uploading
@@ -467,6 +510,18 @@ function Navbar({ user, setUser }) {
                                                         ? 'Change Profile Photo'
                                                         : 'Upload Profile Photo'}
                                             </button>
+
+                                            {profilePhoto && (
+                                                <button
+                                                    type="button"
+                                                    disabled={uploading}
+                                                    className="dropdown-menu-item delete-photo-menu-item"
+                                                    onClick={handleDeleteProfilePhoto}
+                                                >
+                                                    <Trash2 size={17} />
+                                                    Delete Profile Photo
+                                                </button>
+                                            )}
 
                                             <button
                                                 type="button"
@@ -541,6 +596,17 @@ function Navbar({ user, setUser }) {
                     </button>
                 </div>
 
+                {/* SHARED PROFILE PHOTO INPUT */}
+                {user && (
+                    <input
+                        type="file"
+                        accept="image/*"
+                        ref={fileInputRef}
+                        onChange={handlePhotoUpload}
+                        hidden
+                    />
+                )}
+
                 {/* MOBILE NAVIGATION */}
                 {mobileMenuOpen && (
                     <div className="mobile-navigation">
@@ -571,6 +637,70 @@ function Navbar({ user, setUser }) {
 
                         {user ? (
                             <>
+                                {/* MOBILE PROFILE PHOTO UPLOAD */}
+
+
+                                <div className="mobile-profile-heading">
+
+                                    {profilePhoto ? (
+                                        <img
+                                            src={profilePhoto}
+                                            alt="Profile"
+                                            className="mobile-profile-avatar"
+                                        />
+                                    ) : (
+                                        <span className="mobile-profile-avatar mobile-profile-placeholder">
+                                            <UserRound size={25} />
+                                        </span>
+                                    )}
+
+                                    <div className="mobile-profile-info">
+                                        <strong>{displayName}</strong>
+                                        <span>{user.email || user.username}</span>
+                                    </div>
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    disabled={uploading}
+                                    onClick={openPhotoSelector}
+                                >
+                                    <Camera size={17} />
+                                    {uploading
+                                        ? 'Uploading...'
+                                        : profilePhoto
+                                            ? 'Change Profile Photo'
+                                            : 'Upload Profile Photo'}
+                                </button>
+
+                                {profilePhoto && (
+                                    <button
+                                        type="button"
+                                        disabled={uploading}
+                                        className="mobile-delete-photo"
+                                        onClick={handleDeleteProfilePhoto}
+                                    >
+                                        <Trash2 size={17} />
+                                        Delete Profile Photo
+                                    </button>
+                                )}
+
+                                <div className="mobile-navigation-divider" />
+
+                                <button
+                                    type="button"
+                                    disabled={uploading}
+                                    onClick={openPhotoSelector}
+                                >
+                                    <Camera size={17} />
+                                    {uploading
+                                        ? 'Uploading...'
+                                        : profilePhoto
+                                            ? 'Change Profile Photo'
+                                            : 'Upload Profile Photo'}
+                                </button>
+
                                 <button
                                     type="button"
                                     onClick={() => navigateTo(dashboardPath)}

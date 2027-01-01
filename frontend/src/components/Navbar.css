@@ -805,3 +805,66 @@
         right: -5px;
     }
 }
+
+
+/* MOBILE PROFILE INFORMATION */
+
+.mobile-profile-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding: 13px 12px 17px;
+    margin-bottom: 5px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.mobile-profile-avatar {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.mobile-profile-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #E6EDE7;
+    color: var(--color-forest);
+}
+
+.mobile-profile-info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.mobile-profile-info strong {
+    color: var(--color-forest);
+    font-size: 14px;
+}
+
+.mobile-profile-info span {
+    overflow: hidden;
+    color: var(--color-muted);
+    font-size: 11px;
+    text-overflow: ellipsis;
+}
+
+.mobile-navigation > button.mobile-delete-photo,
+.delete-photo-menu-item {
+    color: #BD433B;
+}
+
+.mobile-navigation > button.mobile-delete-photo svg,
+.delete-photo-menu-item svg {
+    color: #BD433B;
+}
+
+.mobile-navigation > button.mobile-delete-photo:hover,
+.delete-photo-menu-item:hover {
+    background: #FFF3F1;
+}
+

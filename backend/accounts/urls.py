@@ -82,4 +82,10 @@ urlpatterns = [
      views.DeleteAccountAPIView.as_view(),
      name='delete-account'
     ),
+
+    path(
+    'profile-photo/',
+    views.ProfilePhotoUploadAPIView.as_view(),
+    name='profile-photo-upload'
+    ),
 ]
